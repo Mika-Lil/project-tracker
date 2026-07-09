@@ -63,7 +63,9 @@ export function TimelineView() {
               key={p.id}
               entry={{
                 project: p,
+                allTasks: [],
                 keyTasks: [],
+                pendingCount: 0,
                 trafficLight: 'green',
                 daysLeft: 0,
                 isOverdue: false,
