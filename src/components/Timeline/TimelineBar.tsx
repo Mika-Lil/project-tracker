@@ -7,33 +7,58 @@ interface Props {
   subProject: SubProject;
 }
 
+interface PositionedTask extends Task {
+  pos: number;
+  labelAbove: boolean;
+}
+
 export function TimelineBar({ subProject }: Props) {
   const { name, deadline, createdAt, tasks } = subProject;
 
-  // 计算时间跨度
   const timeline = useMemo(() => {
     const start = new Date(createdAt).getTime();
-    const end = deadline ? new Date(deadline).getTime() : start + 86400000 * 7; // 无截止日期默认1周
-    const span = end - start;
+    const end = deadline ? new Date(deadline).getTime() : start + 86400000 * 7;
+    const span = Math.max(end - start, 1);
 
-    // 为每个任务计算在时间线上的位置（0-100%）
-    const positioned = tasks.map(task => {
-      let pos: number;
-      if (task.deadline) {
-        const t = new Date(task.deadline).getTime();
-        pos = span > 0 ? ((t - start) / span) * 100 : 50;
-      } else {
-        // 无独立截止日期，按创建时间均匀分布
-        const t = new Date(task.createdAt).getTime();
-        pos = span > 0 ? ((t - start) / span) * 100 : 50;
+    const positioned: PositionedTask[] = [];
+    const occupiedPositions: number[] = [];
+
+    // 1. 有截止日期的任务：按日期定位
+    for (const t of tasks) {
+      if (!t.deadline) continue;
+      const dt = new Date(t.deadline).getTime();
+      let pos = ((dt - start) / span) * 100;
+      pos = Math.max(5, Math.min(95, pos));
+      positioned.push({ ...t, pos, labelAbove: true });
+      occupiedPositions.push(pos);
+    }
+
+    // 2. 无截止日期的任务：均匀分布
+    const noDeadline = tasks.filter(t => !t.deadline);
+    const n = noDeadline.length;
+    if (n > 0) {
+      for (let i = 0; i < n; i++) {
+        let pos = 10 + (i / Math.max(n - 1, 1)) * 80; // 10%-90% 均匀分布
+
+        // 微调避免与已有节点重叠（最小间距 4%）
+        for (let attempt = 0; attempt < 10; attempt++) {
+          const conflict = occupiedPositions.some(p => Math.abs(p - pos) < 4);
+          if (!conflict) break;
+          pos += 2.5;
+          if (pos > 95) pos = 5;
+        }
+        occupiedPositions.push(pos);
+        positioned.push({ ...noDeadline[i], pos, labelAbove: true });
       }
-      // 限制在 2%-98% 之间避免贴边
-      pos = Math.max(2, Math.min(98, pos));
-      return { ...task, pos };
-    });
+    }
 
     // 按位置排序
     positioned.sort((a, b) => a.pos - b.pos);
+
+    // 分配标签上下交替（避免标签重叠）
+    positioned.forEach((t, i) => {
+      t.labelAbove = i % 2 === 0;
+    });
 
     return {
       startDate: formatDate(createdAt),
@@ -44,7 +69,6 @@ export function TimelineBar({ subProject }: Props) {
   }, [createdAt, deadline, tasks]);
 
   const isOverdue = timeline.daysLeft !== null && timeline.daysLeft < 0;
-  const hasAnyTask = tasks.length > 0;
 
   return (
     <div className={styles.container}>
@@ -57,9 +81,7 @@ export function TimelineBar({ subProject }: Props) {
         )}
       </div>
 
-      {/* 时间线主体 */}
       <div className={styles.barArea}>
-        {/* 背景条 */}
         <div className={styles.barTrack} />
 
         {/* 开始节点 */}
@@ -72,24 +94,26 @@ export function TimelineBar({ subProject }: Props) {
         </div>
 
         {/* 任务节点 */}
-        {timeline.tasks.map((t, i) => (
+        {timeline.tasks.map((t) => (
           <div
             key={t.id}
             className={styles.taskNode}
             style={{ left: `${t.pos}%` }}
+            title={`${t.isKeyTask ? '⭐ 重点 · ' : ''}${t.content}${t.deadline ? ' · 📅 ' + formatDate(t.deadline) : ''}`}
           >
             <div className={`${styles.taskDot} ${t.status === 'done' ? styles.taskDotDone : styles.taskDotPending}`} />
-            <div className={`${styles.taskLabel} ${t.status === 'done' ? styles.taskLabelDone : styles.taskLabelPending}`}
-                 style={{ top: i % 2 === 0 ? '-28px' : '18px' }}>
+            <div
+              className={`${styles.taskLabel} ${t.status === 'done' ? styles.taskLabelDone : styles.taskLabelPending}`}
+              style={{ top: t.labelAbove ? '-26px' : '18px' }}
+            >
               <span className={styles.taskContent}>
-                {t.isKeyTask && '⭐ '}{t.content.length > 14 ? t.content.slice(0, 14) + '…' : t.content}
+                {t.isKeyTask && '⭐'}{t.content.length > 12 ? t.content.slice(0, 12) + '…' : t.content}
               </span>
             </div>
           </div>
         ))}
 
-        {/* 空任务提示 */}
-        {!hasAnyTask && (
+        {tasks.length === 0 && (
           <div className={styles.emptyHint}>暂无任务</div>
         )}
 
