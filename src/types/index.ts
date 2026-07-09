@@ -21,6 +21,7 @@ export interface SubProject {
   id: string;
   name: string;
   deadline: string | null;
+  createdAt: string;               // ISO datetime，子项目创建日期=时间线起点
   status: TaskStatus;
   completedAt: string | null;
   tasks: Task[];

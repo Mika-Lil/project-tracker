@@ -38,6 +38,7 @@ export function useProjects() {
       id: generateId(),
       name,
       deadline,
+      createdAt: now(),
       status: 'pending',
       completedAt: null,
       tasks: [],

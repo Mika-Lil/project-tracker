@@ -2,6 +2,7 @@ import { useProjects } from '../../hooks/useProjects';
 import type { Project, ProjectStatus } from '../../types';
 import { formatDate } from '../../utils/dateUtils';
 import { SubProjectPanel } from './SubProjectPanel';
+import { TimelineBar } from '../Timeline/TimelineBar';
 import styles from './ProjectDetail.module.css';
 
 interface Props {
@@ -78,9 +79,21 @@ export function ProjectDetail({ project }: Props) {
           <p style={{ fontSize: 12, marginTop: 4 }}>在左侧边栏中展开项目，点击 + 添加子项目</p>
         </div>
       ) : (
-        project.subProjects.map(sp => (
-          <SubProjectPanel key={sp.id} subProject={sp} projectId={project.id} />
-        ))
+        <>
+          {/* 时间线总览 */}
+          <div className={styles.timelineSection}>
+            <div className={styles.timelineSectionTitle}>📊 时间线总览</div>
+            {project.subProjects.map(sp => (
+              <TimelineBar key={sp.id} subProject={sp} />
+            ))}
+          </div>
+
+          {/* 任务详情 */}
+          <div className={styles.taskSectionTitle}>📋 任务详情</div>
+          {project.subProjects.map(sp => (
+            <SubProjectPanel key={sp.id} subProject={sp} projectId={project.id} />
+          ))}
+        </>
       )}
     </div>
   );

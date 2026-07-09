@@ -1,0 +1,183 @@
+.container {
+  margin-bottom: 20px;
+  padding: 12px 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.daysBadge {
+  font-size: 11px;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+.daysBadgeNormal {
+  background: #f0fff4;
+  color: var(--color-green);
+}
+
+.daysBadgeUrgent {
+  background: #fff5f5;
+  color: var(--color-red);
+}
+
+.daysBadgeOverdue {
+  background: #fff5f5;
+  color: var(--color-red);
+  font-weight: 700;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* --- 时间线主体 --- */
+.barArea {
+  position: relative;
+  height: 64px;
+  margin: 0 50px 0 42px;
+}
+
+.barTrack {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--color-border);
+  border-radius: 2px;
+  transform: translateY(-50%);
+}
+
+/* 开始节点 */
+.nodeStart {
+  position: absolute;
+  left: -30px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dotStart {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-text);
+  border: 3px solid var(--color-text);
+  flex-shrink: 0;
+}
+
+/* 结束节点 */
+.nodeEnd {
+  position: absolute;
+  right: -30px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dotEnd {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  border: 3px solid var(--color-text);
+  flex-shrink: 0;
+}
+
+.nodeLabel {
+  white-space: nowrap;
+}
+
+.nodeTitle {
+  font-size: 10px;
+  color: var(--color-text-muted);
+  line-height: 1.2;
+}
+
+.nodeDate {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* 任务节点 */
+.taskNode {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+
+.taskDot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  transition: transform 0.15s;
+  cursor: pointer;
+}
+
+.taskDot:hover {
+  transform: scale(1.3);
+}
+
+.taskDotDone {
+  background: var(--color-green);
+  border: 2px solid var(--color-green);
+}
+
+.taskDotPending {
+  background: #fff;
+  border: 3px solid var(--color-red);
+}
+
+.taskLabel {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.taskLabelPending {
+  color: var(--color-red);
+}
+
+.taskLabelDone {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+.taskContent {
+  font-size: 10px;
+}
+
+.emptyHint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 11px;
+  color: var(--color-text-muted);
+  font-style: italic;
+}
