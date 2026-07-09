@@ -6,7 +6,7 @@ import { exportAsJSON } from '../../utils/exportUtils';
 import styles from './Sidebar.module.css';
 
 export function Sidebar() {
-  const { state, addProject, setView, setSearchQuery } = useProjects();
+  const { state, addProject, setSearchQuery } = useProjects();
   const [showNewModal, setShowNewModal] = useState(false);
   const [newName, setNewName] = useState('');
 
@@ -34,20 +34,7 @@ export function Sidebar() {
         onChange={e => setSearchQuery(e.target.value)}
       />
 
-      <div className={styles.viewTabs}>
-        <button
-          className={`${styles.tab} ${state.currentView === 'timeline' ? styles.tabActive : ''}`}
-          onClick={() => setView('timeline')}
-        >
-          时间线
-        </button>
-        <button
-          className={`${styles.tab} ${state.currentView === 'all-projects' ? styles.tabActive : ''}`}
-          onClick={() => setView('all-projects')}
-        >
-          全部项目
-        </button>
-      </div>
+      <div className={styles.sectionLabel}>项目列表</div>
 
       <ProjectList />
 

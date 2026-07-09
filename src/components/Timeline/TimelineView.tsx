@@ -7,7 +7,7 @@ import styles from './TimelineView.module.css';
 type FilterOption = 'all' | 'active' | 'waiting';
 
 export function TimelineView() {
-  const { state, setStatusFilter } = useProjects();
+  const { state } = useProjects();
   const [filter, setFilter] = useState<FilterOption>('all');
 
   const allEntries = useTimeline(state.projects);
@@ -22,13 +22,12 @@ export function TimelineView() {
 
   const handleFilterChange = (f: FilterOption) => {
     setFilter(f);
-    setStatusFilter(f === 'all' ? 'all' : f);
   };
 
   return (
     <div className={styles.container}>
       <div className={styles.header}>
-        <h2 className={styles.title}>⏱️ 时间线</h2>
+        <h2 className={styles.title}>⏱️ 项目列表</h2>
         <div className={styles.filter}>
           {(['all', 'active', 'waiting'] as FilterOption[]).map(f => (
             <button

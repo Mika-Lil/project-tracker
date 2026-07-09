@@ -1,6 +1,6 @@
 import { useContext, useCallback, useMemo } from 'react';
 import { ProjectContext } from '../context/ProjectContext';
-import type { Project, SubProject, Task, ProjectStatus, ViewType } from '../types';
+import type { Project, SubProject, Task } from '../types';
 import { generateId, now } from '../store/projectStore';
 
 export function useProjects() {
@@ -89,14 +89,6 @@ export function useProjects() {
     dispatch({ type: 'SELECT_PROJECT', payload: id });
   }, [dispatch]);
 
-  const setView = useCallback((view: ViewType) => {
-    dispatch({ type: 'SET_VIEW', payload: view });
-  }, [dispatch]);
-
-  const setStatusFilter = useCallback((filter: ProjectStatus | 'all') => {
-    dispatch({ type: 'SET_STATUS_FILTER', payload: filter });
-  }, [dispatch]);
-
   const setSearchQuery = useCallback((query: string) => {
     dispatch({ type: 'SET_SEARCH_QUERY', payload: query });
   }, [dispatch]);
@@ -111,15 +103,12 @@ export function useProjects() {
 
   const filteredProjects = useMemo(() => {
     let list = state.projects;
-    if (state.statusFilter !== 'all') {
-      list = list.filter(p => p.status === state.statusFilter);
-    }
     if (state.searchQuery.trim()) {
       const q = state.searchQuery.toLowerCase();
       list = list.filter(p => p.name.toLowerCase().includes(q));
     }
     return list;
-  }, [state.projects, state.statusFilter, state.searchQuery]);
+  }, [state.projects, state.searchQuery]);
 
   const groupedProjects = useMemo(() => {
     const active = filteredProjects.filter(p => p.status === 'active').sort((a, b) => a.priority - b.priority);
@@ -145,8 +134,6 @@ export function useProjects() {
     toggleTask,
     deleteTask,
     selectProject,
-    setView,
-    setStatusFilter,
     setSearchQuery,
   };
 }

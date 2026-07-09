@@ -5,8 +5,6 @@ import { loadProjects, saveProjects, now } from '../store/projectStore';
 const initialState: AppState = {
   projects: [],
   selectedProjectId: null,
-  currentView: 'timeline',
-  statusFilter: 'all',
   searchQuery: '',
 };
 
@@ -130,20 +128,8 @@ function reducer(state: AppState, action: AppAction): AppState {
     case 'SELECT_PROJECT':
       return { ...state, selectedProjectId: action.payload };
 
-    case 'SET_VIEW':
-      return { ...state, currentView: action.payload, selectedProjectId: null };
-
-    case 'SET_STATUS_FILTER':
-      return { ...state, statusFilter: action.payload };
-
     case 'SET_SEARCH_QUERY':
       return { ...state, searchQuery: action.payload };
-
-    case 'REORDER_PROJECTS': {
-      // REORDER_PROJECTS is handled via UPDATE_PROJECT in the hook layer.
-      // This case exists for type completeness but the hook uses updateProject() directly.
-      return state;
-    }
 
     default:
       return state;

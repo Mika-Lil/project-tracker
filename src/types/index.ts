@@ -6,7 +6,6 @@ export type TaskStatus = 'pending' | 'done';
 
 export type TrafficLight = 'red' | 'yellow' | 'green' | 'gray';
 
-export type ViewType = 'timeline' | 'all-projects';
 
 export interface Task {
   id: string;
@@ -43,8 +42,6 @@ export interface Project {
 export interface AppState {
   projects: Project[];
   selectedProjectId: string | null;
-  currentView: ViewType;
-  statusFilter: ProjectStatus | 'all';
   searchQuery: string;
 }
 
@@ -60,7 +57,4 @@ export type AppAction =
   | { type: 'UPDATE_TASK'; payload: { projectId: string; subProjectId: string; taskId: string; changes: Partial<Task> } }
   | { type: 'DELETE_TASK'; payload: { projectId: string; subProjectId: string; taskId: string } }
   | { type: 'SELECT_PROJECT'; payload: string | null }
-  | { type: 'SET_VIEW'; payload: ViewType }
-  | { type: 'SET_STATUS_FILTER'; payload: ProjectStatus | 'all' }
-  | { type: 'SET_SEARCH_QUERY'; payload: string }
-  | { type: 'REORDER_PROJECTS'; payload: { active: number; waiting: number; completed: number; stalled: number }[] };
+  | { type: 'SET_SEARCH_QUERY'; payload: string };
