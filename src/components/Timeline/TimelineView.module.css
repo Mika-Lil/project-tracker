@@ -1,0 +1,54 @@
+.container {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.filter {
+  display: flex;
+  gap: 4px;
+}
+
+.filterBtn {
+  padding: 5px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font-size: 12px;
+  background: var(--color-surface);
+}
+
+.filterBtnActive {
+  background: var(--color-text);
+  color: #fff;
+  border-color: var(--color-text);
+}
+
+.empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--color-text-muted);
+}
+
+.completedSection {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 2px solid var(--color-border);
+}
+
+.completedHeader {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  margin-bottom: 12px;
+}

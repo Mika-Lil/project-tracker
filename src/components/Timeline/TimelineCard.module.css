@@ -1,0 +1,84 @@
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: box-shadow 0.15s;
+}
+
+.card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+
+.cardRed { border-left: 4px solid var(--color-red); }
+.cardYellow { border-left: 4px solid var(--color-yellow); }
+.cardGreen { border-left: 4px solid var(--color-green); }
+.cardGray { border-left: 4px solid var(--color-gray); }
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.projectName {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.deadline {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.deadlineRed {
+  color: var(--color-red);
+  font-weight: 600;
+}
+
+.keyTasks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.taskBadge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 12px;
+  background: #f0f0f0;
+}
+
+.taskBadgePending {
+  background: #fff5f5;
+  color: var(--color-red);
+  border: 1px solid #feb2b2;
+}
+
+.taskBadgeDone {
+  background: #f0fff4;
+  color: var(--color-green);
+  border: 1px solid #9ae6b4;
+}
+
+.daysLeft {
+  font-size: 12px;
+  margin-top: 8px;
+  color: var(--color-text-muted);
+}
+
+.daysLeftWarning {
+  color: var(--color-red);
+  font-weight: 600;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
