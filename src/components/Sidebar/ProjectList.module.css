@@ -1,14 +1,14 @@
 .group {
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .groupLabel {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
   text-transform: uppercase;
   color: var(--color-text-muted);
-  padding: 6px 8px 4px;
-  letter-spacing: 0.5px;
+  padding: 6px 8px 6px;
+  letter-spacing: 0.6px;
 }
 
 .groupLabel button {
@@ -17,27 +17,31 @@
   font-size: 10px;
   color: var(--color-text-muted);
   margin-left: 4px;
+  cursor: pointer;
 }
 
 .item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 8px;
-  border-radius: var(--radius);
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
   font-size: 13px;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background 0.12s var(--ease-out);
 }
 
-.item:hover { background: rgba(0,0,0,0.05); }
+.item:hover { background: rgba(0,0,0,0.04); }
 
-.itemActive { background: rgba(0,0,0,0.08); font-weight: 600; }
+.itemActive {
+  background: rgba(0,0,0,0.06);
+  font-weight: 500;
+}
 
 .dragHandle {
   cursor: grab;
   color: var(--color-text-muted);
-  font-size: 14px;
+  font-size: 13px;
   user-select: none;
   flex-shrink: 0;
 }
@@ -47,27 +51,28 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-size: 13px;
 }
 
 .warning {
   color: var(--color-red);
-  font-size: 12px;
+  font-size: 11px;
   flex-shrink: 0;
 }
 
 .colorDot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   flex-shrink: 0;
 }
 
 .expandToggle {
-  font-size: 10px;
+  font-size: 9px;
   cursor: pointer;
   flex-shrink: 0;
   color: var(--color-text-muted);
-  width: 14px;
+  width: 12px;
   text-align: center;
   user-select: none;
 }
@@ -76,10 +81,10 @@
   border: none;
   background: none;
   color: var(--color-text-muted);
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 500;
   cursor: pointer;
-  padding: 0 3px;
+  padding: 0 2px;
   line-height: 1;
   flex-shrink: 0;
   opacity: 0;
@@ -93,10 +98,10 @@
   border: none;
   background: none;
   color: var(--color-text-muted);
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 500;
   cursor: pointer;
-  padding: 0 3px;
+  padding: 0 2px;
   line-height: 1;
   flex-shrink: 0;
   opacity: 0;
@@ -106,9 +111,8 @@
 .item:hover .iconBtnDanger { opacity: 1; }
 .iconBtnDanger:hover { color: var(--color-red); }
 
-/* 子项目列表 */
 .subProjectList {
-  padding-left: 32px;
+  padding-left: 30px;
   margin-bottom: 2px;
 }
 
@@ -117,13 +121,13 @@
   align-items: center;
   gap: 4px;
   padding: 4px 8px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   font-size: 12px;
   cursor: pointer;
   transition: background 0.1s;
 }
 
-.subProjectItem:hover { background: rgba(0,0,0,0.04); }
+.subProjectItem:hover { background: rgba(0,0,0,0.03); }
 
 .subProjectName {
   flex: 1;
@@ -145,7 +149,7 @@
 }
 
 .subStatus {
-  font-size: 10px;
+  font-size: 9px;
   flex-shrink: 0;
 }
 
@@ -155,7 +159,7 @@
 .spDragHandle {
   cursor: grab;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 11px;
   flex-shrink: 0;
   user-select: none;
   opacity: 0;
@@ -167,8 +171,8 @@
   border: none;
   background: none;
   color: var(--color-text-muted);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
   padding: 0 2px;
   line-height: 1;
@@ -179,26 +183,30 @@
 .subProjectItem:hover .spDeleteBtn { opacity: 1; }
 .spDeleteBtn:hover { color: var(--color-red); }
 
-/* 内联添加 */
 .inlineAdd {
   display: flex;
   gap: 4px;
-  padding: 4px 8px 4px 32px;
+  padding: 4px 8px 4px 30px;
 }
 
 .inlineInput {
   flex: 1;
-  padding: 4px 6px;
+  padding: 5px 6px;
   border: 1px solid var(--color-border);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   font-size: 12px;
   background: var(--color-surface);
+}
+
+.inlineInput:focus {
+  outline: none;
+  border-color: var(--color-text-muted);
 }
 
 .inlineBtn {
   padding: 4px 8px;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: var(--color-text);
   color: #fff;
   font-size: 12px;

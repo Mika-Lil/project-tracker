@@ -17,6 +17,6 @@
 .main {
   flex: 1;
   overflow-y: auto;
-  padding: 24px 32px;
+  padding: 32px 40px;
   background: var(--color-bg);
 }
