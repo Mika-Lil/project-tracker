@@ -61,3 +61,107 @@
   border-radius: 50%;
   flex-shrink: 0;
 }
+
+.expandToggle {
+  font-size: 10px;
+  cursor: pointer;
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  width: 14px;
+  text-align: center;
+  user-select: none;
+}
+
+.iconBtn {
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0 3px;
+  line-height: 1;
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+
+.item:hover .iconBtn { opacity: 1; }
+.iconBtn:hover { color: var(--color-text); }
+
+.iconBtnDanger {
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0 3px;
+  line-height: 1;
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+
+.item:hover .iconBtnDanger { opacity: 1; }
+.iconBtnDanger:hover { color: var(--color-red); }
+
+/* 子项目列表 */
+.subProjectList {
+  padding-left: 32px;
+  margin-bottom: 2px;
+}
+
+.subProjectItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: var(--radius);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.subProjectItem:hover { background: rgba(0,0,0,0.04); }
+
+.subProjectName {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subStatus {
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+.subStatusPending { color: var(--color-red); }
+.subStatusDone { color: var(--color-green); }
+
+/* 内联添加 */
+.inlineAdd {
+  display: flex;
+  gap: 4px;
+  padding: 4px 8px 4px 32px;
+}
+
+.inlineInput {
+  flex: 1;
+  padding: 4px 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  font-size: 12px;
+  background: var(--color-surface);
+}
+
+.inlineBtn {
+  padding: 4px 8px;
+  border: none;
+  border-radius: 4px;
+  background: var(--color-text);
+  color: #fff;
+  font-size: 12px;
+  cursor: pointer;
+}

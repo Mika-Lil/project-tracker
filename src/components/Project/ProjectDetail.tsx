@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useProjects } from '../../hooks/useProjects';
 import type { Project, ProjectStatus } from '../../types';
 import { formatDate } from '../../utils/dateUtils';
@@ -17,14 +16,7 @@ const STATUS_LABELS: Record<ProjectStatus, string> = {
 };
 
 export function ProjectDetail({ project }: Props) {
-  const { selectProject, updateProject, deleteProject, addSubProject } = useProjects();
-  const [newSpName, setNewSpName] = useState('');
-
-  const handleAddSubProject = () => {
-    if (!newSpName.trim()) return;
-    addSubProject(project.id, newSpName.trim(), null);
-    setNewSpName('');
-  };
+  const { selectProject, updateProject, deleteProject } = useProjects();
 
   const handleStatusChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const newStatus = e.target.value as ProjectStatus;
@@ -83,30 +75,13 @@ export function ProjectDetail({ project }: Props) {
       {project.subProjects.length === 0 ? (
         <div className={styles.emptySub}>
           <p>暂无子项目</p>
-          <p style={{ fontSize: 12, marginTop: 4 }}>添加子项目来组织不同工作模块（如"打样""大货生产"等）</p>
+          <p style={{ fontSize: 12, marginTop: 4 }}>在左侧边栏中展开项目，点击 + 添加子项目</p>
         </div>
       ) : (
         project.subProjects.map(sp => (
           <SubProjectPanel key={sp.id} subProject={sp} projectId={project.id} />
         ))
       )}
-
-      <div className={styles.addSection}>
-        <input
-          type="text"
-          placeholder="输入子项目名称（如：打样、大货生产）"
-          value={newSpName}
-          onChange={e => setNewSpName(e.target.value)}
-          onKeyDown={e => { if (e.key === 'Enter') handleAddSubProject(); }}
-          style={{ flex: 1, padding: '7px 10px', borderRadius: 'var(--radius)', border: '1px solid var(--color-border)', fontSize: 13 }}
-        />
-        <button
-          onClick={handleAddSubProject}
-          style={{ padding: '7px 16px', border: 'none', borderRadius: 'var(--radius)', background: 'var(--color-text)', color: '#fff', fontSize: 13 }}
-        >
-          ＋ 添加子项目
-        </button>
-      </div>
     </div>
   );
 }

@@ -11,10 +11,32 @@ const GROUPS: { key: ProjectStatus; label: string; collapsible: boolean }[] = [
 ];
 
 export function ProjectList() {
-  const { groupedProjects, state, selectProject, updateProject } = useProjects();
+  const { groupedProjects, state, selectProject, updateProject, deleteProject, addSubProject } = useProjects();
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({ completed: true, stalled: true });
+  const [expandedProjects, setExpandedProjects] = useState<Record<string, boolean>>({});
   const [dragOverGroup, setDragOverGroup] = useState<ProjectStatus | null>(null);
+  const [addingSubTo, setAddingSubTo] = useState<string | null>(null);
+  const [newSubName, setNewSubName] = useState('');
 
+  const toggleExpand = (projectId: string) => {
+    setExpandedProjects(prev => ({ ...prev, [projectId]: !prev[projectId] }));
+  };
+
+  const handleAddSubProject = (projectId: string) => {
+    if (!newSubName.trim()) return;
+    addSubProject(projectId, newSubName.trim(), null);
+    setNewSubName('');
+    setAddingSubTo(null);
+  };
+
+  const handleDeleteProject = (e: React.MouseEvent, projectId: string, projectName: string) => {
+    e.stopPropagation();
+    if (confirm(`确认删除项目「${projectName}」及其所有子项目和任务？此操作不可撤销。`)) {
+      deleteProject(projectId);
+    }
+  };
+
+  // --- drag handlers (unchanged logic) ---
   const handleDragStart = (e: React.DragEvent, projectId: string, status: ProjectStatus) => {
     e.dataTransfer.setData('text/plain', JSON.stringify({ projectId, status }));
     e.dataTransfer.effectAllowed = 'move';
@@ -24,10 +46,6 @@ export function ProjectList() {
   const handleDragEnd = (e: React.DragEvent) => {
     (e.currentTarget as HTMLElement).style.opacity = '1';
     setDragOverGroup(null);
-    // Remove visual indicator from all items
-    document.querySelectorAll(`.${styles.item}`).forEach(el => {
-      (el as HTMLElement).style.borderTop = '';
-    });
   };
 
   const handleDragOver = (e: React.DragEvent, status: ProjectStatus) => {
@@ -45,70 +63,34 @@ export function ProjectList() {
   const handleDropOnGroup = (e: React.DragEvent, targetStatus: ProjectStatus) => {
     e.preventDefault();
     setDragOverGroup(null);
-
     try {
       const data = JSON.parse(e.dataTransfer.getData('text/plain'));
-      const draggedId = data.projectId as string;
-      const sourceStatus = data.status as ProjectStatus;
-
-      // Only allow same-group drops
-      if (sourceStatus !== targetStatus) return;
-
-      const sameGroup = state.projects
-        .filter(p => p.status === targetStatus)
-        .sort((a, b) => a.priority - b.priority);
-
-      // Move dragged item to end of group
-      const dragged = sameGroup.find(p => p.id === draggedId);
+      if (data.status !== targetStatus) return;
+      const sameGroup = state.projects.filter(p => p.status === targetStatus).sort((a, b) => a.priority - b.priority);
+      const dragged = sameGroup.find(p => p.id === data.projectId);
       if (!dragged) return;
-
-      const remaining = sameGroup.filter(p => p.id !== draggedId);
-      remaining.push(dragged); // drop at end of group
-
-      remaining.forEach((p, i) => {
-        if (p.priority !== i) {
-          updateProject(p.id, { priority: i });
-        }
-      });
-    } catch {
-      // Ignore invalid drag data
-    }
+      const remaining = sameGroup.filter(p => p.id !== data.projectId);
+      remaining.push(dragged);
+      remaining.forEach((p, i) => { if (p.priority !== i) updateProject(p.id, { priority: i }); });
+    } catch { /* ignore */ }
   };
 
   const handleDropOnItem = (e: React.DragEvent, targetId: string, targetStatus: ProjectStatus) => {
     e.preventDefault();
     e.stopPropagation();
     setDragOverGroup(null);
-
     try {
       const data = JSON.parse(e.dataTransfer.getData('text/plain'));
-      const draggedId = data.projectId as string;
-      const sourceStatus = data.status as ProjectStatus;
-
-      // Only allow same-group drops
-      if (sourceStatus !== targetStatus) return;
-
-      const sameGroup = state.projects
-        .filter(p => p.status === targetStatus)
-        .sort((a, b) => a.priority - b.priority);
-
-      const dragged = sameGroup.find(p => p.id === draggedId);
+      if (data.status !== targetStatus) return;
+      const sameGroup = state.projects.filter(p => p.status === targetStatus).sort((a, b) => a.priority - b.priority);
+      const dragged = sameGroup.find(p => p.id === data.projectId);
       if (!dragged || dragged.id === targetId) return;
-
-      const remaining = sameGroup.filter(p => p.id !== draggedId);
+      const remaining = sameGroup.filter(p => p.id !== data.projectId);
       const targetIndex = remaining.findIndex(p => p.id === targetId);
       if (targetIndex === -1) return;
-
       remaining.splice(targetIndex, 0, dragged);
-
-      remaining.forEach((p, i) => {
-        if (p.priority !== i) {
-          updateProject(p.id, { priority: i });
-        }
-      });
-    } catch {
-      // Ignore invalid drag data
-    }
+      remaining.forEach((p, i) => { if (p.priority !== i) updateProject(p.id, { priority: i }); });
+    } catch { /* ignore */ }
   };
 
   return (
@@ -123,7 +105,6 @@ export function ProjectList() {
               className={styles.groupLabel}
               onDragOver={(e) => handleDragOver(e, group.key)}
               onDrop={(e) => handleDropOnGroup(e, group.key)}
-              style={dragOverGroup === group.key ? { background: 'rgba(0,0,0,0.03)', borderRadius: 'var(--radius)' } : undefined}
             >
               {group.label} ({items.length})
               {group.collapsible && items.length > 0 && (
@@ -133,23 +114,100 @@ export function ProjectList() {
               )}
             </div>
 
-            {!collapsed[group.key] && items.map((project) => (
-              <div
-                key={project.id}
-                className={`${styles.item} ${state.selectedProjectId === project.id ? styles.itemActive : ''}`}
-                onClick={() => selectProject(project.id)}
-                draggable
-                onDragStart={(e) => handleDragStart(e, project.id, group.key)}
-                onDragEnd={handleDragEnd}
-                onDragOver={handleDragOverItem}
-                onDrop={(e) => handleDropOnItem(e, project.id, group.key)}
-                style={dragOverGroup === group.key ? { transition: 'border-top 0.15s' } : undefined}
-              >
-                <span className={styles.dragHandle} onClick={e => e.stopPropagation()}>≡</span>
-                {project.color && <span className={styles.colorDot} style={{ background: project.color }} />}
-                <span className={styles.projectName}>{project.name}</span>
-              </div>
-            ))}
+            {!collapsed[group.key] && items.map((project) => {
+              const isExpanded = expandedProjects[project.id] || false;
+              const isSelected = state.selectedProjectId === project.id;
+
+              return (
+                <div key={project.id}>
+                  {/* 项目行 */}
+                  <div
+                    className={`${styles.item} ${isSelected ? styles.itemActive : ''}`}
+                    draggable
+                    onDragStart={(e) => handleDragStart(e, project.id, group.key)}
+                    onDragEnd={handleDragEnd}
+                    onDragOver={handleDragOverItem}
+                    onDrop={(e) => handleDropOnItem(e, project.id, group.key)}
+                  >
+                    {/* 展开/折叠子项目 */}
+                    <span
+                      className={styles.expandToggle}
+                      onClick={e => { e.stopPropagation(); toggleExpand(project.id); }}
+                      style={{ transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)', transition: 'transform 0.15s', fontSize: 10, cursor: 'pointer', flexShrink: 0 }}
+                    >
+                      ▶
+                    </span>
+                    <span className={styles.dragHandle} onClick={e => e.stopPropagation()}>≡</span>
+                    {project.color && <span className={styles.colorDot} style={{ background: project.color }} />}
+                    <span className={styles.projectName} onClick={() => selectProject(project.id)}>{project.name}</span>
+                    {/* 添加子项目 */}
+                    <button
+                      className={styles.iconBtn}
+                      onClick={e => {
+                        e.stopPropagation();
+                        setAddingSubTo(addingSubTo === project.id ? null : project.id);
+                        setNewSubName('');
+                      }}
+                      title="添加子项目"
+                    >
+                      +
+                    </button>
+                    {/* 删除项目 */}
+                    <button
+                      className={styles.iconBtnDanger}
+                      onClick={e => handleDeleteProject(e, project.id, project.name)}
+                      title="删除项目"
+                    >
+                      ×
+                    </button>
+                  </div>
+
+                  {/* 子项目列表 */}
+                  {isExpanded && (
+                    <div className={styles.subProjectList}>
+                      {project.subProjects.map(sp => (
+                        <div
+                          key={sp.id}
+                          className={styles.subProjectItem}
+                          onClick={() => selectProject(project.id)}
+                        >
+                          <span className={`${styles.subStatus} ${sp.status === 'done' ? styles.subStatusDone : styles.subStatusPending}`}>
+                            {sp.status === 'done' ? '✓' : '○'}
+                          </span>
+                          <span className={styles.subProjectName}>{sp.name}</span>
+                          <span style={{ fontSize: 10, color: 'var(--color-text-muted)' }}>
+                            {sp.tasks.filter(t => t.status === 'pending').length} 待完成
+                          </span>
+                        </div>
+                      ))}
+                      {project.subProjects.length === 0 && (
+                        <div className={styles.subProjectItem} style={{ color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
+                          暂无子项目
+                        </div>
+                      )}
+                      {/* 内联添加子项目输入框 */}
+                      {addingSubTo === project.id && (
+                        <div className={styles.inlineAdd} onClick={e => e.stopPropagation()}>
+                          <input
+                            className={styles.inlineInput}
+                            type="text"
+                            placeholder="子项目名称…"
+                            value={newSubName}
+                            onChange={e => setNewSubName(e.target.value)}
+                            onKeyDown={e => {
+                              if (e.key === 'Enter') handleAddSubProject(project.id);
+                              if (e.key === 'Escape') setAddingSubTo(null);
+                            }}
+                            autoFocus
+                          />
+                          <button className={styles.inlineBtn} onClick={() => handleAddSubProject(project.id)}>✓</button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
 
             {collapsed[group.key] && group.collapsible && items.length > 0 && (
               <div className={styles.item} style={{ color: 'var(--color-text-muted)', fontSize: 12 }}>
