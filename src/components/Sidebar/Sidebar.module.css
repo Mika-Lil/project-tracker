@@ -31,7 +31,7 @@
   transition: background 0.15s var(--ease-out);
 }
 
-.addBtn:hover { background: #2d3139; }
+.addBtn:hover { background: #4a433c; }
 
 .searchInput {
   width: 100%;

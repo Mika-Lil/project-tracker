@@ -24,17 +24,17 @@
 }
 
 .daysBadgeNormal {
-  background: #f0faf3;
+  background: #eef4ed;
   color: var(--color-green);
 }
 
 .daysBadgeUrgent {
-  background: #fdf4f4;
+  background: #faf1ef;
   color: var(--color-red);
 }
 
 .daysBadgeOverdue {
-  background: #fdf4f4;
+  background: #faf1ef;
   color: var(--color-red);
   font-weight: 600;
   animation: pulse 2s ease-in-out infinite;

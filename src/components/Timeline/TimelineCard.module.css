@@ -51,9 +51,9 @@
   font-size: 11px;
   padding: 3px 8px;
   border-radius: 10px;
-  background: #fdf4f4;
+  background: #faf1ef;
   color: var(--color-red);
-  border: 1px solid #f5d4d4;
+  border: 1px solid #f0d8d2;
 }
 
 .taskBadgeDoneFull {
@@ -63,7 +63,7 @@
   font-size: 11px;
   padding: 3px 8px;
   border-radius: 10px;
-  background: #f8f9fa;
+  background: #f6f4f0;
   color: var(--color-text-muted);
   border: 1px solid var(--color-border);
 }

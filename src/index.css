@@ -5,22 +5,22 @@
 }
 
 :root {
-  /* Semantic */
-  --color-red: #dc4a3f;
-  --color-yellow: #c7942e;
-  --color-green: #3d9a5c;
-  --color-gray: #9aa0ab;
+  /* Semantic — adapted to warm natural palette */
+  --color-red: #c75b4a;
+  --color-yellow: #b8943e;
+  --color-green: #5d8a5e;
+  --color-gray: #a0988e;
 
-  /* Surfaces */
-  --color-bg: #fafbfc;
-  --color-sidebar: #f5f6f8;
+  /* Surfaces — warm stone & paper tones */
+  --color-bg: #f8f5f1;
+  --color-sidebar: #f0ece6;
   --color-surface: #ffffff;
-  --color-border: #eaecf0;
-  --color-border-light: #f1f3f5;
+  --color-border: #e6e1da;
+  --color-border-light: #f0ece6;
 
-  /* Text */
-  --color-text: #1a1d23;
-  --color-text-muted: #8b8f9a;
+  /* Text — warm charcoal & taupe */
+  --color-text: #3d3832;
+  --color-text-muted: #8c8278;
 
   /* Layout */
   --sidebar-width: 272px;

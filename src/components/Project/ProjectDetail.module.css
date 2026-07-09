@@ -62,11 +62,11 @@
 
 .actionBtnDanger {
   color: var(--color-red);
-  border-color: #f5d4d4;
+  border-color: #f0d8d2;
 }
 
 .actionBtnDanger:hover {
-  background: #fdf4f4;
+  background: #faf1ef;
   border-color: var(--color-red);
 }
 

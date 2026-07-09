@@ -52,7 +52,7 @@
 }
 
 .keyStar {
-  color: #d4a853;
+  color: #b8943e;
   font-size: 13px;
   cursor: pointer;
   flex-shrink: 0;
@@ -101,6 +101,6 @@
   transition: background 0.1s;
 }
 
-.menuItem:hover { background: #f5f6f8; }
+.menuItem:hover { background: #f6f4f0; }
 .menuItemDanger { color: var(--color-red); }
-.menuItemDanger:hover { background: #fdf4f4; }
+.menuItemDanger:hover { background: #faf1ef; }

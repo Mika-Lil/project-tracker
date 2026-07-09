@@ -10,13 +10,13 @@
   align-items: center;
   gap: 10px;
   padding: 10px 16px;
-  background: #fafbfc;
+  background: #faf8f5;
   cursor: pointer;
   user-select: none;
   transition: background 0.1s;
 }
 
-.header:hover { background: #f5f6f8; }
+.header:hover { background: #f3f0ec; }
 
 .chevron {
   transition: transform 0.2s var(--ease-out);
@@ -40,8 +40,8 @@
   font-weight: 500;
 }
 
-.statusPending { background: #fdf4f4; color: var(--color-red); }
-.statusDone { background: #f0faf3; color: var(--color-green); }
+.statusPending { background: #faf1ef; color: var(--color-red); }
+.statusDone { background: #eef4ed; color: var(--color-green); }
 
 .tasks {
   padding: 4px 0;
@@ -80,7 +80,7 @@
   transition: background 0.15s;
 }
 
-.addTaskBtn:hover { background: #2d3139; }
+.addTaskBtn:hover { background: #4a433c; }
 
 .subActions {
   display: flex;
