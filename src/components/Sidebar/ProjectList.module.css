@@ -115,7 +115,7 @@
 .subProjectItem {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   padding: 4px 8px;
   border-radius: var(--radius);
   font-size: 12px;
@@ -132,6 +132,18 @@
   white-space: nowrap;
 }
 
+.subDeadline {
+  font-size: 10px;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.subPendingCount {
+  font-size: 10px;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
 .subStatus {
   font-size: 10px;
   flex-shrink: 0;
@@ -139,6 +151,33 @@
 
 .subStatusPending { color: var(--color-red); }
 .subStatusDone { color: var(--color-green); }
+
+.spDragHandle {
+  cursor: grab;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  flex-shrink: 0;
+  user-select: none;
+  opacity: 0;
+}
+
+.subProjectItem:hover .spDragHandle { opacity: 1; }
+
+.spDeleteBtn {
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0 2px;
+  line-height: 1;
+  flex-shrink: 0;
+  opacity: 0;
+}
+
+.subProjectItem:hover .spDeleteBtn { opacity: 1; }
+.spDeleteBtn:hover { color: var(--color-red); }
 
 /* 内联添加 */
 .inlineAdd {

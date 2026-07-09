@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useProjects } from '../../hooks/useProjects';
 import type { ProjectStatus } from '../../types';
+import { formatDate } from '../../utils/dateUtils';
 import styles from './ProjectList.module.css';
 
 const GROUPS: { key: ProjectStatus; label: string; collapsible: boolean }[] = [
@@ -11,7 +12,7 @@ const GROUPS: { key: ProjectStatus; label: string; collapsible: boolean }[] = [
 ];
 
 export function ProjectList() {
-  const { groupedProjects, state, selectProject, updateProject, deleteProject, addSubProject } = useProjects();
+  const { groupedProjects, state, selectProject, updateProject, deleteProject, addSubProject, deleteSubProject } = useProjects();
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({ completed: true, stalled: true });
   const [expandedProjects, setExpandedProjects] = useState<Record<string, boolean>>({});
   const [dragOverGroup, setDragOverGroup] = useState<ProjectStatus | null>(null);
@@ -38,9 +39,29 @@ export function ProjectList() {
     }
   };
 
-  // --- drag handlers (unchanged logic) ---
+  const handleDeleteSubProject = (e: React.MouseEvent, projectId: string, subProjectId: string, name: string) => {
+    e.stopPropagation();
+    if (confirm(`删除子项目「${name}」及其所有任务？`)) {
+      deleteSubProject(projectId, subProjectId);
+    }
+  };
+
+  // 子项目拖拽排序
+  const reorderSubProjects = (projectId: string, draggedId: string, targetId: string) => {
+    const project = state.projects.find(p => p.id === projectId);
+    if (!project) return;
+    const arr = [...project.subProjects];
+    const draggedIdx = arr.findIndex(sp => sp.id === draggedId);
+    const targetIdx = arr.findIndex(sp => sp.id === targetId);
+    if (draggedIdx === -1 || targetIdx === -1 || draggedIdx === targetIdx) return;
+    const [dragged] = arr.splice(draggedIdx, 1);
+    arr.splice(targetIdx, 0, dragged);
+    updateProject(projectId, { subProjects: arr });
+  };
+
+  // --- project drag handlers ---
   const handleDragStart = (e: React.DragEvent, projectId: string, status: ProjectStatus) => {
-    e.dataTransfer.setData('text/plain', JSON.stringify({ projectId, status }));
+    e.dataTransfer.setData('text/plain', JSON.stringify({ type: 'project', projectId, status }));
     e.dataTransfer.effectAllowed = 'move';
     (e.currentTarget as HTMLElement).style.opacity = '0.5';
   };
@@ -67,7 +88,7 @@ export function ProjectList() {
     setDragOverGroup(null);
     try {
       const data = JSON.parse(e.dataTransfer.getData('text/plain'));
-      if (data.status !== targetStatus) return;
+      if (data.type !== 'project' || data.status !== targetStatus) return;
       const sameGroup = state.projects.filter(p => p.status === targetStatus).sort((a, b) => a.priority - b.priority);
       const dragged = sameGroup.find(p => p.id === data.projectId);
       if (!dragged) return;
@@ -83,7 +104,7 @@ export function ProjectList() {
     setDragOverGroup(null);
     try {
       const data = JSON.parse(e.dataTransfer.getData('text/plain'));
-      if (data.status !== targetStatus) return;
+      if (data.type !== 'project' || data.status !== targetStatus) return;
       const sameGroup = state.projects.filter(p => p.status === targetStatus).sort((a, b) => a.priority - b.priority);
       const dragged = sameGroup.find(p => p.id === data.projectId);
       if (!dragged || dragged.id === targetId) return;
@@ -92,6 +113,33 @@ export function ProjectList() {
       if (targetIndex === -1) return;
       remaining.splice(targetIndex, 0, dragged);
       remaining.forEach((p, i) => { if (p.priority !== i) updateProject(p.id, { priority: i }); });
+    } catch { /* ignore */ }
+  };
+
+  // --- subproject drag handlers ---
+  const handleSpDragStart = (e: React.DragEvent, subProjectId: string, projectId: string) => {
+    e.dataTransfer.setData('text/plain', JSON.stringify({ type: 'subproject', subProjectId, projectId }));
+    e.dataTransfer.effectAllowed = 'move';
+    (e.currentTarget as HTMLElement).style.opacity = '0.5';
+  };
+
+  const handleSpDragEnd = (e: React.DragEvent) => {
+    (e.currentTarget as HTMLElement).style.opacity = '1';
+  };
+
+  const handleSpDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    e.dataTransfer.dropEffect = 'move';
+  };
+
+  const handleSpDrop = (e: React.DragEvent, targetId: string, projectId: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+      if (data.type !== 'subproject' || data.projectId !== projectId) return;
+      reorderSubProjects(projectId, data.subProjectId, targetId);
     } catch { /* ignore */ }
   };
 
@@ -131,7 +179,6 @@ export function ProjectList() {
                     onDragOver={handleDragOverItem}
                     onDrop={(e) => handleDropOnItem(e, project.id, group.key)}
                   >
-                    {/* 展开/折叠子项目 */}
                     <span
                       className={styles.expandToggle}
                       onClick={e => { e.stopPropagation(); toggleExpand(project.id); }}
@@ -142,7 +189,6 @@ export function ProjectList() {
                     <span className={styles.dragHandle} onClick={e => e.stopPropagation()}>≡</span>
                     {project.color && <span className={styles.colorDot} style={{ background: project.color }} />}
                     <span className={styles.projectName} onClick={() => selectProject(project.id)}>{project.name}</span>
-                    {/* 添加子项目 */}
                     <button
                       className={styles.iconBtn}
                       onClick={e => {
@@ -151,17 +197,12 @@ export function ProjectList() {
                         setNewSubName('');
                       }}
                       title="添加子项目"
-                    >
-                      +
-                    </button>
-                    {/* 删除项目 */}
+                    >+</button>
                     <button
                       className={styles.iconBtnDanger}
                       onClick={e => handleDeleteProject(e, project.id, project.name)}
                       title="删除项目"
-                    >
-                      ×
-                    </button>
+                    >×</button>
                   </div>
 
                   {/* 子项目列表 */}
@@ -172,14 +213,28 @@ export function ProjectList() {
                           key={sp.id}
                           className={styles.subProjectItem}
                           onClick={() => selectProject(project.id)}
+                          draggable
+                          onDragStart={(e) => handleSpDragStart(e, sp.id, project.id)}
+                          onDragEnd={handleSpDragEnd}
+                          onDragOver={handleSpDragOver}
+                          onDrop={(e) => handleSpDrop(e, sp.id, project.id)}
                         >
+                          <span className={styles.spDragHandle}>≡</span>
                           <span className={`${styles.subStatus} ${sp.status === 'done' ? styles.subStatusDone : styles.subStatusPending}`}>
                             {sp.status === 'done' ? '✓' : '○'}
                           </span>
                           <span className={styles.subProjectName}>{sp.name}</span>
-                          <span style={{ fontSize: 10, color: 'var(--color-text-muted)' }}>
+                          {sp.deadline && (
+                            <span className={styles.subDeadline}>📅 {formatDate(sp.deadline)}</span>
+                          )}
+                          <span className={styles.subPendingCount}>
                             {sp.tasks.filter(t => t.status === 'pending').length} 待完成
                           </span>
+                          <button
+                            className={styles.spDeleteBtn}
+                            onClick={e => handleDeleteSubProject(e, project.id, sp.id, sp.name)}
+                            title="删除子项目"
+                          >×</button>
                         </div>
                       ))}
                       {project.subProjects.length === 0 && (
@@ -187,7 +242,6 @@ export function ProjectList() {
                           暂无子项目
                         </div>
                       )}
-                      {/* 内联添加子项目输入框 */}
                       {addingSubTo === project.id && (
                         <div className={styles.inlineAdd} onClick={e => e.stopPropagation()}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: 1 }}>

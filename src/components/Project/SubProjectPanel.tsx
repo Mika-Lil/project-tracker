@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useProjects } from '../../hooks/useProjects';
 import type { SubProject } from '../../types';
+import { formatDate } from '../../utils/dateUtils';
 import { TaskItem } from './TaskItem';
 import styles from './SubProjectPanel.module.css';
 
@@ -36,6 +37,11 @@ export function SubProjectPanel({ subProject, projectId }: Props) {
       <div className={styles.header} onClick={() => setCollapsed(!collapsed)}>
         <span className={`${styles.chevron} ${!collapsed ? styles.chevronOpen : ''}`}>▶</span>
         <span className={styles.name}>{subProject.name}</span>
+        {subProject.deadline && (
+          <span style={{ fontSize: 11, color: 'var(--color-text-muted)', flexShrink: 0 }}>
+            📅 {formatDate(subProject.deadline)}
+          </span>
+        )}
         <span className={`${styles.statusBadge} ${isDone ? styles.statusDone : styles.statusPending}`}>
           {isDone ? '已完成' : `${pendingTasks.length} 项待完成`}
         </span>

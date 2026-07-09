@@ -1,6 +1,8 @@
 import { useProjects } from '../../hooks/useProjects';
-import { formatDate } from '../../utils/dateUtils';
+import { useMemo } from 'react';
+import { formatDate, daysUntil } from '../../utils/dateUtils';
 import type { TimelineEntry } from '../../hooks/useTimeline';
+import type { Project } from '../../types';
 import styles from './TimelineCard.module.css';
 
 interface Props {
@@ -19,6 +21,15 @@ export function TimelineCard({ entry }: Props) {
   }[trafficLight];
 
   const keyTaskIds = new Set(keyTasks.map(k => k.task.id));
+
+  // 子项目 deadline 查找表
+  const spDeadlines = useMemo(() => {
+    const map: Record<string, string | null> = {};
+    for (const sp of project.subProjects) {
+      map[sp.id] = sp.deadline;
+    }
+    return map;
+  }, [project.subProjects]);
 
   return (
     <div
@@ -42,7 +53,12 @@ export function TimelineCard({ entry }: Props) {
         <div className={styles.taskGroups}>
           {pendingGroups.map(group => (
             <div key={group.subProjectId} className={styles.taskGroup}>
-              <div className={styles.groupLabel}>{group.subProjectName}</div>
+              <div className={styles.groupLabel}>
+                {group.subProjectName}
+                {spDeadlines[group.subProjectId] && (
+                  <span className={styles.groupDeadline}>📅 {formatDate(spDeadlines[group.subProjectId]!)}</span>
+                )}
+              </div>
               <div className={styles.keyTasks}>
                 {group.tasks.map(t => (
                   <span key={t.task.id} className={styles.taskBadgePendingFull}>
