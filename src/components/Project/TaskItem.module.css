@@ -1,0 +1,92 @@
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  transition: background 0.1s;
+}
+
+.item:hover { background: rgba(0,0,0,0.02); }
+
+.checkbox {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--color-border);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-size: 11px;
+  background: var(--color-surface);
+}
+
+.checkboxDone {
+  border-color: var(--color-green);
+  background: var(--color-green);
+  color: #fff;
+}
+
+.content {
+  flex: 1;
+  font-size: 14px;
+}
+
+.contentDone {
+  text-decoration: line-through;
+  color: var(--color-text-muted);
+}
+
+.dateTag {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.keyStar {
+  color: #ecc94b;
+  font-size: 14px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.keyStarInactive { color: var(--color-border); }
+
+.moreBtn {
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 16px;
+  padding: 2px 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  z-index: 10;
+  min-width: 120px;
+}
+
+.menuItem {
+  display: block;
+  width: 100%;
+  padding: 6px 12px;
+  border: none;
+  background: none;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menuItem:hover { background: rgba(0,0,0,0.05); }
+.menuItemDanger { color: var(--color-red); }

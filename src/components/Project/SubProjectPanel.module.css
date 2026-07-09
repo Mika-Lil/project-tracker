@@ -1,0 +1,83 @@
+.panel {
+  margin-bottom: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #f7f7f7;
+  cursor: pointer;
+  user-select: none;
+}
+
+.header:hover { background: #efefef; }
+
+.chevron {
+  transition: transform 0.2s;
+  font-size: 10px;
+  color: var(--color-text-muted);
+}
+
+.chevronOpen { transform: rotate(90deg); }
+
+.name {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.statusBadge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+.statusPending { background: #fff5f5; color: var(--color-red); }
+.statusDone { background: #f0fff4; color: var(--color-green); }
+
+.tasks {
+  padding: 4px 0;
+}
+
+.addTaskRow {
+  display: flex;
+  gap: 8px;
+  padding: 6px 10px;
+  border-top: 1px dashed var(--color-border);
+}
+
+.addTaskInput {
+  flex: 1;
+  padding: 5px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font-size: 13px;
+}
+
+.addTaskBtn {
+  padding: 5px 12px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--color-text);
+  color: #fff;
+  font-size: 12px;
+}
+
+.subActions {
+  display: flex;
+  gap: 4px;
+}
+
+.subActionBtn {
+  padding: 2px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  font-size: 11px;
+  background: var(--color-surface);
+}
