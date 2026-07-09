@@ -16,13 +16,14 @@ export interface TaskGroup {
 
 interface TimelineEntry {
   project: Project;
-  pendingGroups: TaskGroup[];      // 待完成，按子项目分组
-  doneGroups: TaskGroup[];         // 已完成，按子项目分组
-  keyTasks: TaskWithContext[];     // 仅重点任务（驱动红绿灯）
+  pendingGroups: TaskGroup[];
+  doneGroups: TaskGroup[];
+  keyTasks: TaskWithContext[];
   pendingCount: number;
   trafficLight: TrafficLight;
   daysLeft: number;
   isOverdue: boolean;
+  effectiveDeadline: string | null;  // 实际用于展示的截止日期
 }
 
 export function useTimeline(projects: Project[]): TimelineEntry[] {
@@ -96,11 +97,24 @@ export function useTimeline(projects: Project[]): TimelineEntry[] {
       }
 
       const pendingCount = allTasks.filter(t => t.task.status === 'pending').length;
-      const daysLeft = daysUntil(project.deadline);
+
+      // 截止日期：优先用项目自身的，没有则取最早子项目 deadline
+      const effectiveDeadline = project.deadline
+        || (() => {
+            const subDeadlines = project.subProjects
+              .map(sp => sp.deadline)
+              .filter((d): d is string => d !== null)
+              .sort();
+            return subDeadlines.length > 0 ? subDeadlines[0] : null;
+          })();
+
+      const daysLeft = effectiveDeadline ? daysUntil(effectiveDeadline) : 999;
       const hasPendingKeyTasks = keyTasks.some(kt => kt.task.status === 'pending');
 
       let trafficLight: TrafficLight;
       if (project.status === 'waiting') {
+        trafficLight = 'gray';
+      } else if (!effectiveDeadline) {
         trafficLight = 'gray';
       } else if (keyTasks.length === 0) {
         trafficLight = 'gray';
@@ -124,7 +138,8 @@ export function useTimeline(projects: Project[]): TimelineEntry[] {
         pendingCount,
         trafficLight,
         daysLeft,
-        isOverdue: daysLeft < 0 && hasPendingKeyTasks,
+        isOverdue: effectiveDeadline !== null && daysLeft < 0 && hasPendingKeyTasks,
+        effectiveDeadline,
       });
     }
 

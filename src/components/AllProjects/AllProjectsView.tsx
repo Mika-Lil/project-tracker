@@ -33,7 +33,7 @@ export function AllProjectsView() {
           <div key={p.id} className={styles.card} onClick={() => selectProject(p.id)}>
             <span className={styles.name}>{p.name}</span>
             <div className={styles.meta}>
-              <span>📅 {formatDate(p.deadline)}</span>
+              <span>{p.deadline ? `📅 ${formatDate(p.deadline)}` : '无截止日期'}</span>
               <span className={`${styles.statusBadge} ${STATUS_CLASSES[p.status]}`}>
                 {STATUS_LABELS[p.status]}
               </span>

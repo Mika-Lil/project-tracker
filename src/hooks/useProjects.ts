@@ -7,13 +7,13 @@ export function useProjects() {
   const { state, dispatch } = useContext(ProjectContext);
 
   // --- Project CRUD ---
-  const addProject = useCallback((name: string, deadline: string, color: string | null) => {
+  const addProject = useCallback((name: string, color: string | null) => {
     const newProject: Project = {
       id: generateId(),
       name,
       priority: state.projects.length,
       color,
-      deadline,
+      deadline: null,
       status: 'active',
       createdAt: now(),
       updatedAt: now(),

@@ -9,7 +9,7 @@ interface Props {
 
 export function TimelineCard({ entry }: Props) {
   const { selectProject } = useProjects();
-  const { project, pendingGroups, doneGroups, keyTasks, trafficLight, daysLeft, isOverdue, pendingCount } = entry;
+  const { project, pendingGroups, doneGroups, keyTasks, trafficLight, daysLeft, isOverdue, pendingCount, effectiveDeadline } = entry;
 
   const borderClass = {
     red: styles.cardRed,
@@ -33,7 +33,7 @@ export function TimelineCard({ entry }: Props) {
           {project.name}
         </span>
         <span className={`${styles.deadline} ${isOverdue ? styles.deadlineRed : ''}`}>
-          📅 {formatDate(project.deadline)}
+          {effectiveDeadline ? `📅 ${formatDate(effectiveDeadline)}` : '📅 无截止日期'}
         </span>
       </div>
 
@@ -84,11 +84,13 @@ export function TimelineCard({ entry }: Props) {
       <div className={`${styles.daysLeft} ${isOverdue || (daysLeft <= 3 && daysLeft >= 0) ? styles.daysLeftWarning : ''}`}>
         {isOverdue
           ? `🔴 已逾期 ${Math.abs(daysLeft)} 天 · ${pendingCount} 项待完成`
-          : trafficLight === 'green' && keyTasks.length > 0
-            ? `🟢 重点全部完成 · ${pendingCount} 项待完成`
-            : trafficLight === 'gray' && keyTasks.length === 0 && pendingCount > 0
-              ? `⚪ 未设重点 · ${pendingCount} 项待完成 · 还有 ${daysLeft} 天`
-              : `${pendingCount > 0 ? `📌 ${pendingCount} 项待完成` : '✅ 全部完成'} · 还有 ${daysLeft} 天`}
+          : !effectiveDeadline
+            ? `⚪ 未设截止日期 · ${pendingCount} 项待完成`
+            : trafficLight === 'green' && keyTasks.length > 0
+              ? `🟢 重点全部完成 · ${pendingCount} 项待完成`
+              : trafficLight === 'gray' && keyTasks.length === 0 && pendingCount > 0
+                ? `⚪ 未设重点 · ${pendingCount} 项待完成 · 还有 ${daysLeft} 天`
+                : `${pendingCount > 0 ? `📌 ${pendingCount} 项待完成` : '✅ 全部完成'} · 还有 ${daysLeft} 天`}
       </div>
     </div>
   );

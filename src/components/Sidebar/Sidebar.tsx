@@ -9,13 +9,11 @@ export function Sidebar() {
   const { state, addProject, setView, setSearchQuery } = useProjects();
   const [showNewModal, setShowNewModal] = useState(false);
   const [newName, setNewName] = useState('');
-  const [newDeadline, setNewDeadline] = useState('');
 
   const handleCreate = () => {
-    if (!newName.trim() || !newDeadline) return;
-    addProject(newName.trim(), newDeadline, null);
+    if (!newName.trim()) return;
+    addProject(newName.trim(), null);
     setNewName('');
-    setNewDeadline('');
     setShowNewModal(false);
   };
 
@@ -63,31 +61,23 @@ export function Sidebar() {
         <Modal title="新建项目" onClose={() => setShowNewModal(false)}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 300 }}>
             <label>
-              <div style={{ fontSize: 13, marginBottom: 4 }}>项目名称</div>
+              <div style={{ fontSize: 13, marginBottom: 4 }}>客户名称</div>
               <input
                 type="text"
                 value={newName}
                 onChange={e => setNewName(e.target.value)}
-                placeholder="例：Robert 包袋订单"
+                placeholder="例：Robert"
                 style={{ width: '100%', padding: '6px 10px', borderRadius: 'var(--radius)', border: '1px solid var(--color-border)' }}
                 autoFocus
               />
             </label>
-            <label>
-              <div style={{ fontSize: 13, marginBottom: 4 }}>截止日期</div>
-              <input
-                type="date"
-                value={newDeadline}
-                onChange={e => setNewDeadline(e.target.value)}
-                style={{ width: '100%', padding: '6px 10px', borderRadius: 'var(--radius)', border: '1px solid var(--color-border)' }}
-              />
-            </label>
+            <p style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>创建后可添加子项目，子项目可设置截止日期。</p>
             <button
               onClick={handleCreate}
-              disabled={!newName.trim() || !newDeadline}
+              disabled={!newName.trim()}
               style={{
-                marginTop: 8, padding: '8px 0', border: 'none', borderRadius: 'var(--radius)',
-                background: (!newName.trim() || !newDeadline) ? '#cbd5e0' : 'var(--color-text)',
+                marginTop: 4, padding: '8px 0', border: 'none', borderRadius: 'var(--radius)',
+                background: !newName.trim() ? '#cbd5e0' : 'var(--color-text)',
                 color: '#fff', fontWeight: 500
               }}
             >

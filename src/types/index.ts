@@ -32,7 +32,7 @@ export interface Project {
   name: string;
   priority: number;
   color: string | null;
-  deadline: string;                // ISO date string
+  deadline: string | null;         // ISO date string, null = 无截止日期（仅客户名）
   status: ProjectStatus;
   createdAt: string;
   updatedAt: string;

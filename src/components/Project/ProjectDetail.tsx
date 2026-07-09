@@ -57,7 +57,7 @@ export function ProjectDetail({ project }: Props) {
       </div>
 
       <div className={styles.meta}>
-        <span>📅 截止：{formatDate(project.deadline)}</span>
+        <span>{project.deadline ? `📅 截止：${formatDate(project.deadline)}` : '📅 无截止日期'}</span>
         <span>
           状态：
           <select value={project.status} onChange={handleStatusChange}

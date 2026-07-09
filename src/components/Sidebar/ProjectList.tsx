@@ -17,6 +17,7 @@ export function ProjectList() {
   const [dragOverGroup, setDragOverGroup] = useState<ProjectStatus | null>(null);
   const [addingSubTo, setAddingSubTo] = useState<string | null>(null);
   const [newSubName, setNewSubName] = useState('');
+  const [newSubDeadline, setNewSubDeadline] = useState('');
 
   const toggleExpand = (projectId: string) => {
     setExpandedProjects(prev => ({ ...prev, [projectId]: !prev[projectId] }));
@@ -24,8 +25,9 @@ export function ProjectList() {
 
   const handleAddSubProject = (projectId: string) => {
     if (!newSubName.trim()) return;
-    addSubProject(projectId, newSubName.trim(), null);
+    addSubProject(projectId, newSubName.trim(), newSubDeadline || null);
     setNewSubName('');
+    setNewSubDeadline('');
     setAddingSubTo(null);
   };
 
@@ -188,18 +190,26 @@ export function ProjectList() {
                       {/* 内联添加子项目输入框 */}
                       {addingSubTo === project.id && (
                         <div className={styles.inlineAdd} onClick={e => e.stopPropagation()}>
-                          <input
-                            className={styles.inlineInput}
-                            type="text"
-                            placeholder="子项目名称…"
-                            value={newSubName}
-                            onChange={e => setNewSubName(e.target.value)}
-                            onKeyDown={e => {
-                              if (e.key === 'Enter') handleAddSubProject(project.id);
-                              if (e.key === 'Escape') setAddingSubTo(null);
-                            }}
-                            autoFocus
-                          />
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: 1 }}>
+                            <input
+                              className={styles.inlineInput}
+                              type="text"
+                              placeholder="子项目名称…"
+                              value={newSubName}
+                              onChange={e => setNewSubName(e.target.value)}
+                              onKeyDown={e => {
+                                if (e.key === 'Escape') setAddingSubTo(null);
+                              }}
+                              autoFocus
+                            />
+                            <input
+                              className={styles.inlineInput}
+                              type="date"
+                              value={newSubDeadline}
+                              onChange={e => setNewSubDeadline(e.target.value)}
+                              style={{ fontSize: 11 }}
+                            />
+                          </div>
                           <button className={styles.inlineBtn} onClick={() => handleAddSubProject(project.id)}>✓</button>
                         </div>
                       )}

@@ -70,6 +70,7 @@ export function TimelineView() {
                 trafficLight: 'green',
                 daysLeft: 0,
                 isOverdue: false,
+                effectiveDeadline: p.deadline,
               }}
             />
           ))}
