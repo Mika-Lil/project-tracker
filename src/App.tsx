@@ -1,5 +1,12 @@
+import { ProjectProvider } from './context/ProjectContext';
+import { AppLayout } from './components/Layout/AppLayout';
+
 function App() {
-  return <div></div>;
+  return (
+    <ProjectProvider>
+      <AppLayout />
+    </ProjectProvider>
+  );
 }
 
 export default App;
