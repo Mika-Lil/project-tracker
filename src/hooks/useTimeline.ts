@@ -98,10 +98,11 @@ export function useTimeline(projects: Project[]): TimelineEntry[] {
 
       const pendingCount = allTasks.filter(t => t.task.status === 'pending').length;
 
-      // 截止日期：优先用项目自身的，没有则取最早子项目 deadline
+      // 截止日期：优先用项目自身的，没有则取仍有待办任务的最早子项目 deadline
       const effectiveDeadline = project.deadline
         || (() => {
             const subDeadlines = project.subProjects
+              .filter(sp => sp.tasks.some(t => t.status === 'pending'))
               .map(sp => sp.deadline)
               .filter((d): d is string => d !== null)
               .sort();
