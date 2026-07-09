@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useProjects } from '../../hooks/useProjects';
-import { Task } from '../../types';
+import type { Task } from '../../types';
 import { formatDateShort } from '../../utils/dateUtils';
 import styles from './TaskItem.module.css';
 

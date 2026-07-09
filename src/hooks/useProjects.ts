@@ -1,6 +1,6 @@
 import { useContext, useCallback, useMemo } from 'react';
 import { ProjectContext } from '../context/ProjectContext';
-import { Project, SubProject, Task, ProjectStatus, ViewType } from '../types';
+import type { Project, SubProject, Task, ProjectStatus, ViewType } from '../types';
 import { generateId, now } from '../store/projectStore';
 
 export function useProjects() {

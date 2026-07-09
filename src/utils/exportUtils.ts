@@ -1,4 +1,4 @@
-import { Project } from '../types';
+import type { Project } from '../types';
 
 export function exportAsJSON(projects: Project[]): void {
   const data = JSON.stringify(projects, null, 2);

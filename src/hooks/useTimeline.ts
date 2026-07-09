@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Project, Task, TrafficLight } from '../types';
+import type { Project, Task, TrafficLight } from '../types';
 import { daysUntil } from '../utils/dateUtils';
 
 interface TimelineEntry {

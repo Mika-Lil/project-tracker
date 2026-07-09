@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useProjects } from '../../hooks/useProjects';
-import { ProjectStatus } from '../../types';
+import type { ProjectStatus } from '../../types';
 import styles from './ProjectList.module.css';
 
 const GROUPS: { key: ProjectStatus; label: string; collapsible: boolean }[] = [
@@ -133,7 +133,7 @@ export function ProjectList() {
               )}
             </div>
 
-            {!collapsed[group.key] && items.map((project, index) => (
+            {!collapsed[group.key] && items.map((project) => (
               <div
                 key={project.id}
                 className={`${styles.item} ${state.selectedProjectId === project.id ? styles.itemActive : ''}`}

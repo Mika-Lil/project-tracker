@@ -1,5 +1,5 @@
 import { useProjects } from '../../hooks/useProjects';
-import { ProjectStatus } from '../../types';
+import type { ProjectStatus } from '../../types';
 import { formatDate } from '../../utils/dateUtils';
 import styles from './AllProjectsView.module.css';
 

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useProjects } from '../../hooks/useProjects';
-import { SubProject } from '../../types';
+import type { SubProject } from '../../types';
 import { TaskItem } from './TaskItem';
 import styles from './SubProjectPanel.module.css';
 

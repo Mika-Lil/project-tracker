@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useProjects } from '../../hooks/useProjects';
-import { Project, ProjectStatus } from '../../types';
+import type { Project, ProjectStatus } from '../../types';
 import { formatDate } from '../../utils/dateUtils';
 import { SubProjectPanel } from './SubProjectPanel';
 import styles from './ProjectDetail.module.css';

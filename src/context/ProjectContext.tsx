@@ -1,5 +1,5 @@
 import React, { createContext, useReducer, useEffect } from 'react';
-import { AppState, AppAction } from '../types';
+import type { AppState, AppAction } from '../types';
 import { loadProjects, saveProjects, now } from '../store/projectStore';
 
 const initialState: AppState = {

@@ -1,7 +1,7 @@
 // src/store/projectStore.ts
 
 import { v4 as uuidv4 } from 'uuid';
-import { Project } from '../types';
+import type { Project } from '../types';
 
 const STORAGE_KEY = 'project-tracker-data';
 

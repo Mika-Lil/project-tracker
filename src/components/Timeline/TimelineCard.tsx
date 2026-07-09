@@ -1,6 +1,6 @@
 import { useProjects } from '../../hooks/useProjects';
 import { formatDate } from '../../utils/dateUtils';
-import { TimelineEntry } from '../../hooks/useTimeline';
+import type { TimelineEntry } from '../../hooks/useTimeline';
 import styles from './TimelineCard.module.css';
 
 interface Props {
