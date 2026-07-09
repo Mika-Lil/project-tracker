@@ -2,10 +2,23 @@ import { useMemo } from 'react';
 import type { Project, Task, TrafficLight } from '../types';
 import { daysUntil } from '../utils/dateUtils';
 
+export interface TaskWithContext {
+  task: Task;
+  subProjectName: string;
+  subProjectId: string;
+}
+
+export interface TaskGroup {
+  subProjectName: string;
+  subProjectId: string;
+  tasks: TaskWithContext[];
+}
+
 interface TimelineEntry {
   project: Project;
-  allTasks: { task: Task; subProjectName: string }[];   // 全部任务
-  keyTasks: { task: Task; subProjectName: string }[];   // 仅重点任务（驱动红绿灯）
+  pendingGroups: TaskGroup[];      // 待完成，按子项目分组
+  doneGroups: TaskGroup[];         // 已完成，按子项目分组
+  keyTasks: TaskWithContext[];     // 仅重点任务（驱动红绿灯）
   pendingCount: number;
   trafficLight: TrafficLight;
   daysLeft: number;
@@ -16,25 +29,73 @@ export function useTimeline(projects: Project[]): TimelineEntry[] {
   return useMemo(() => {
     const entries: TimelineEntry[] = [];
 
-    for (const project of projects) {
-      if (project.status === 'completed' || project.status === 'stalled') continue;
+    // 侧边栏排序：active → waiting → stalled → completed，同组内 priority 升序
+    const statusOrder: Record<string, number> = {
+      active: 0, waiting: 1, stalled: 2, completed: 3,
+    };
 
-      const allTasks: { task: Task; subProjectName: string }[] = [];
-      const keyTasks: { task: Task; subProjectName: string }[] = [];
+    const activeAndWaiting = projects
+      .filter(p => p.status === 'active' || p.status === 'waiting')
+      .sort((a, b) => {
+        if (a.status !== b.status) return statusOrder[a.status] - statusOrder[b.status];
+        return a.priority - b.priority;
+      });
+
+    for (const project of activeAndWaiting) {
+      // 按子项目分组收集任务
+      const groupMap = new Map<string, TaskGroup>();
 
       for (const sp of project.subProjects) {
+        const pendingInSp: TaskWithContext[] = [];
+        const doneInSp: TaskWithContext[] = [];
+
         for (const task of sp.tasks) {
-          const entry = { task, subProjectName: sp.name };
-          allTasks.push(entry);
-          if (task.isKeyTask) {
-            keyTasks.push(entry);
+          const tc: TaskWithContext = { task, subProjectName: sp.name, subProjectId: sp.id };
+          if (task.status === 'pending') {
+            pendingInSp.push(tc);
+          } else {
+            doneInSp.push(tc);
           }
+        }
+
+        if (pendingInSp.length > 0 || doneInSp.length > 0) {
+          groupMap.set(sp.id, {
+            subProjectName: sp.name,
+            subProjectId: sp.id,
+            tasks: [...pendingInSp, ...doneInSp],
+          });
         }
       }
 
-      // 待完成任务数（含重点+非重点）
-      const pendingCount = allTasks.filter(t => t.task.status === 'pending').length;
+      const pendingGroups: TaskGroup[] = [];
+      const doneGroups: TaskGroup[] = [];
+      const allTasks: TaskWithContext[] = [];
+      const keyTasks: TaskWithContext[] = [];
 
+      for (const sp of project.subProjects) {
+        const pendingInSp: TaskWithContext[] = [];
+        const doneInSp: TaskWithContext[] = [];
+
+        for (const task of sp.tasks) {
+          const tc: TaskWithContext = { task, subProjectName: sp.name, subProjectId: sp.id };
+          allTasks.push(tc);
+          if (task.isKeyTask) keyTasks.push(tc);
+          if (task.status === 'pending') {
+            pendingInSp.push(tc);
+          } else {
+            doneInSp.push(tc);
+          }
+        }
+
+        if (pendingInSp.length > 0) {
+          pendingGroups.push({ subProjectName: sp.name, subProjectId: sp.id, tasks: pendingInSp });
+        }
+        if (doneInSp.length > 0) {
+          doneGroups.push({ subProjectName: sp.name, subProjectId: sp.id, tasks: doneInSp });
+        }
+      }
+
+      const pendingCount = allTasks.filter(t => t.task.status === 'pending').length;
       const daysLeft = daysUntil(project.deadline);
       const hasPendingKeyTasks = keyTasks.some(kt => kt.task.status === 'pending');
 
@@ -42,7 +103,6 @@ export function useTimeline(projects: Project[]): TimelineEntry[] {
       if (project.status === 'waiting') {
         trafficLight = 'gray';
       } else if (keyTasks.length === 0) {
-        // 没有重点任务 → 灰灯（用户还没设重点）
         trafficLight = 'gray';
       } else if (!hasPendingKeyTasks) {
         trafficLight = 'green';
@@ -58,7 +118,8 @@ export function useTimeline(projects: Project[]): TimelineEntry[] {
 
       entries.push({
         project,
-        allTasks,
+        pendingGroups,
+        doneGroups,
         keyTasks,
         pendingCount,
         trafficLight,
@@ -66,12 +127,6 @@ export function useTimeline(projects: Project[]): TimelineEntry[] {
         isOverdue: daysLeft < 0 && hasPendingKeyTasks,
       });
     }
-
-    entries.sort((a, b) => {
-      if (a.isOverdue && !b.isOverdue) return -1;
-      if (!a.isOverdue && b.isOverdue) return 1;
-      return a.daysLeft - b.daysLeft;
-    });
 
     return entries;
   }, [projects]);

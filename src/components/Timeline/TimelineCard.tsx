@@ -9,7 +9,7 @@ interface Props {
 
 export function TimelineCard({ entry }: Props) {
   const { selectProject } = useProjects();
-  const { project, allTasks, keyTasks, trafficLight, daysLeft, isOverdue, pendingCount } = entry;
+  const { project, pendingGroups, doneGroups, keyTasks, trafficLight, daysLeft, isOverdue, pendingCount } = entry;
 
   const borderClass = {
     red: styles.cardRed,
@@ -18,9 +18,6 @@ export function TimelineCard({ entry }: Props) {
     gray: styles.cardGray,
   }[trafficLight];
 
-  // 待完成的任务排前面，已完成排后面
-  const pendingTasks = allTasks.filter(t => t.task.status === 'pending');
-  const doneTasks = allTasks.filter(t => t.task.status === 'done');
   const keyTaskIds = new Set(keyTasks.map(k => k.task.id));
 
   return (
@@ -40,42 +37,47 @@ export function TimelineCard({ entry }: Props) {
         </span>
       </div>
 
-      {/* 待完成任务 */}
-      {pendingTasks.length > 0 && (
-        <div className={styles.keyTasks}>
-          {pendingTasks.map(t => (
-            <span
-              key={t.task.id}
-              className={styles.taskBadgePendingFull}
-            >
-              {keyTaskIds.has(t.task.id) ? '⭐' : '○'} {t.task.content.slice(0, 24)}{t.task.content.length > 24 ? '…' : ''}
-            </span>
+      {/* 按子项目分组展示待完成任务 */}
+      {pendingGroups.length > 0 ? (
+        <div className={styles.taskGroups}>
+          {pendingGroups.map(group => (
+            <div key={group.subProjectId} className={styles.taskGroup}>
+              <div className={styles.groupLabel}>{group.subProjectName}</div>
+              <div className={styles.keyTasks}>
+                {group.tasks.map(t => (
+                  <span key={t.task.id} className={styles.taskBadgePendingFull}>
+                    {keyTaskIds.has(t.task.id) ? '⭐' : '○'} {t.task.content.slice(0, 20)}{t.task.content.length > 20 ? '…' : ''}
+                  </span>
+                ))}
+              </div>
+            </div>
           ))}
         </div>
-      )}
-
-      {/* 已完成任务（折叠显示） */}
-      {doneTasks.length > 0 && (
-        <div className={styles.keyTasks}>
-          {doneTasks.slice(0, 3).map(t => (
-            <span
-              key={t.task.id}
-              className={styles.taskBadgeDoneFull}
-            >
-              ✅ {t.task.content.slice(0, 24)}{t.task.content.length > 24 ? '…' : ''}
-            </span>
-          ))}
-          {doneTasks.length > 3 && (
-            <span className={styles.taskBadgeDoneFull}>+{doneTasks.length - 3} 项已完成</span>
-          )}
-        </div>
-      )}
-
-      {/* 全部完成 */}
-      {allTasks.length === 0 && (
+      ) : (
         <div className={styles.keyTasks}>
           <span style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>暂无任务，点击添加</span>
         </div>
+      )}
+
+      {/* 已完成任务（折叠） */}
+      {doneGroups.length > 0 && (
+        <details className={styles.doneDetails}>
+          <summary className={styles.doneSummary}>
+            已完成 ({doneGroups.reduce((sum, g) => sum + g.tasks.length, 0)} 项)
+          </summary>
+          {doneGroups.map(group => (
+            <div key={group.subProjectId} className={styles.taskGroup}>
+              <div className={styles.groupLabelDone}>{group.subProjectName}</div>
+              <div className={styles.keyTasks}>
+                {group.tasks.map(t => (
+                  <span key={t.task.id} className={styles.taskBadgeDoneFull}>
+                    ✅ {t.task.content.slice(0, 20)}{t.task.content.length > 20 ? '…' : ''}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </details>
       )}
 
       {/* 底部状态栏 */}
