@@ -94,6 +94,10 @@ export function useProjects() {
     dispatch({ type: 'SET_SEARCH_QUERY', payload: query });
   }, [dispatch]);
 
+  const importProjects = useCallback((projects: Project[]) => {
+    dispatch({ type: 'SET_PROJECTS', payload: projects });
+  }, [dispatch]);
+
   // --- Derivations ---
   const selectedProject = useMemo(() =>
     state.selectedProjectId
@@ -136,5 +140,6 @@ export function useProjects() {
     deleteTask,
     selectProject,
     setSearchQuery,
+    importProjects,
   };
 }

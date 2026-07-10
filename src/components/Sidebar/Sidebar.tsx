@@ -1,20 +1,51 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useProjects } from '../../hooks/useProjects';
 import { ProjectList } from './ProjectList';
 import { Modal } from '../Common/Modal';
-import { exportAsJSON } from '../../utils/exportUtils';
+import { exportAsJSON, importFromJSON } from '../../utils/exportUtils';
 import styles from './Sidebar.module.css';
 
 export function Sidebar() {
-  const { state, addProject, setSearchQuery } = useProjects();
+  const { state, addProject, setSearchQuery, importProjects } = useProjects();
   const [showNewModal, setShowNewModal] = useState(false);
   const [newName, setNewName] = useState('');
+  const [importStatus, setImportStatus] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleCreate = () => {
     if (!newName.trim()) return;
     addProject(newName.trim(), null);
     setNewName('');
     setShowNewModal(false);
+  };
+
+  const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      const data = await importFromJSON(file);
+      if (state.projects.length > 0) {
+        const confirmed = confirm(
+          `当前已有 ${state.projects.length} 个项目。\n\n` +
+          `「确定」用导入数据替换\n「取消」将导入数据追加到现有项目后面`
+        );
+        if (confirmed) {
+          importProjects(data);
+        } else {
+          importProjects([...state.projects, ...data]);
+        }
+      } else {
+        importProjects(data);
+      }
+      setImportStatus(`已导入 ${data.length} 个项目`);
+      setTimeout(() => setImportStatus(null), 3000);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : '导入失败');
+      setImportStatus(null);
+    }
+    // Reset input so the same file can be re-imported
+    if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
   return (
@@ -42,6 +73,21 @@ export function Sidebar() {
         <button className={styles.exportBtn} onClick={() => exportAsJSON(state.projects)}>
           📥 导出数据
         </button>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".json"
+          onChange={handleImport}
+          style={{ display: 'none' }}
+        />
+        <button className={styles.exportBtn} onClick={() => fileInputRef.current?.click()}>
+          📤 导入数据
+        </button>
+        {importStatus && (
+          <div style={{ fontSize: 11, color: 'var(--color-green)', textAlign: 'center', marginTop: 6 }}>
+            {importStatus}
+          </div>
+        )}
       </div>
 
       {showNewModal && (
