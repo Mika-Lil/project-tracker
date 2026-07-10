@@ -4,10 +4,12 @@ import { ProjectList } from './ProjectList';
 import { Modal } from '../Common/Modal';
 import { IconClipboard, IconPlus, IconDownload, IconUpload } from '../Common/Icons';
 import { exportAsJSON, importFromJSON } from '../../utils/exportUtils';
+import { useAuth } from '../../context/AuthContext';
 import styles from './Sidebar.module.css';
 
 export function Sidebar() {
   const { state, addProject, setSearchQuery, importProjects } = useProjects();
+  const { signOut } = useAuth();
   const [showNewModal, setShowNewModal] = useState(false);
   const [newName, setNewName] = useState('');
   const [importStatus, setImportStatus] = useState<string | null>(null);
@@ -89,6 +91,9 @@ export function Sidebar() {
             {importStatus}
           </div>
         )}
+        <button className={styles.exportBtn} onClick={() => signOut()} style={{ marginTop: 6 }}>
+          退出登录
+        </button>
       </div>
 
       {showNewModal && (

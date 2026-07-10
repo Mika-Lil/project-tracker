@@ -1,6 +1,7 @@
-import React, { createContext, useReducer, useEffect } from 'react';
+import { createContext, useReducer, useEffect, useState, type Dispatch, type ReactNode } from 'react';
 import type { AppState, AppAction } from '../types';
-import { loadProjects, saveProjects, now } from '../store/projectStore';
+import { loadProjects as loadFromSupabase } from '../store/projectStore';
+import { useAuth } from './AuthContext';
 
 const initialState: AppState = {
   projects: [],
@@ -19,7 +20,7 @@ function reducer(state: AppState, action: AppAction): AppState {
     case 'UPDATE_PROJECT': {
       const projects = state.projects.map(p =>
         p.id === action.payload.id
-          ? { ...p, ...action.payload.changes, updatedAt: now() }
+          ? { ...p, ...action.payload.changes, updatedAt: new Date().toISOString() }
           : p
       );
       return { ...state, projects };
@@ -35,7 +36,7 @@ function reducer(state: AppState, action: AppAction): AppState {
     case 'ADD_SUBPROJECT': {
       const projects = state.projects.map(p =>
         p.id === action.payload.projectId
-          ? { ...p, subProjects: [...p.subProjects, action.payload.subProject], updatedAt: now() }
+          ? { ...p, subProjects: [...p.subProjects, action.payload.subProject], updatedAt: new Date().toISOString() }
           : p
       );
       return { ...state, projects };
@@ -51,7 +52,7 @@ function reducer(state: AppState, action: AppAction): AppState {
                   ? { ...sp, ...action.payload.changes }
                   : sp
               ),
-              updatedAt: now(),
+              updatedAt: new Date().toISOString(),
             }
           : p
       );
@@ -61,7 +62,7 @@ function reducer(state: AppState, action: AppAction): AppState {
     case 'DELETE_SUBPROJECT': {
       const projects = state.projects.map(p =>
         p.id === action.payload.projectId
-          ? { ...p, subProjects: p.subProjects.filter(sp => sp.id !== action.payload.subProjectId), updatedAt: now() }
+          ? { ...p, subProjects: p.subProjects.filter(sp => sp.id !== action.payload.subProjectId), updatedAt: new Date().toISOString() }
           : p
       );
       return { ...state, projects };
@@ -77,7 +78,7 @@ function reducer(state: AppState, action: AppAction): AppState {
                   ? { ...sp, tasks: [...sp.tasks, action.payload.task] }
                   : sp
               ),
-              updatedAt: now(),
+              updatedAt: new Date().toISOString(),
             }
           : p
       );
@@ -101,7 +102,7 @@ function reducer(state: AppState, action: AppAction): AppState {
                     }
                   : sp
               ),
-              updatedAt: now(),
+              updatedAt: new Date().toISOString(),
             }
           : p
       );
@@ -118,7 +119,7 @@ function reducer(state: AppState, action: AppAction): AppState {
                   ? { ...sp, tasks: sp.tasks.filter(t => t.id !== action.payload.taskId) }
                   : sp
               ),
-              updatedAt: now(),
+              updatedAt: new Date().toISOString(),
             }
           : p
       );
@@ -138,18 +139,33 @@ function reducer(state: AppState, action: AppAction): AppState {
 
 export const ProjectContext = createContext<{
   state: AppState;
-  dispatch: React.Dispatch<AppAction>;
+  dispatch: Dispatch<AppAction>;
 }>({ state: initialState, dispatch: () => {} });
 
-export function ProjectProvider({ children }: { children: React.ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, initialState, (init) => ({
-    ...init,
-    projects: loadProjects(),
-  }));
+export function ProjectProvider({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  const [state, dispatch] = useReducer(reducer, initialState);
+  const [loaded, setLoaded] = useState(false);
 
+  // Load projects from Supabase when user is authenticated
   useEffect(() => {
-    saveProjects(state.projects);
-  }, [state.projects]);
+    if (user && !loaded) {
+      loadFromSupabase()
+        .then(projects => {
+          dispatch({ type: 'SET_PROJECTS', payload: projects });
+          setLoaded(true);
+        })
+        .catch(err => {
+          console.error('Failed to load projects:', err);
+          setLoaded(true); // Don't block the UI
+        });
+    }
+  }, [user, loaded]);
+
+  // Reset loaded state when user changes (logout → login as different user)
+  useEffect(() => {
+    if (!user) setLoaded(false);
+  }, [user]);
 
   return (
     <ProjectContext.Provider value={{ state, dispatch }}>
