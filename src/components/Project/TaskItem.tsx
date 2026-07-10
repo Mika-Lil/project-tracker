@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useProjects } from '../../hooks/useProjects';
 import type { Task } from '../../types';
 import { formatDateShort } from '../../utils/dateUtils';
+import { IconCheck, IconStar, IconMore } from '../Common/Icons';
 import styles from './TaskItem.module.css';
 
 interface Props {
@@ -34,7 +35,7 @@ export function TaskItem({ task, projectId, subProjectId }: Props) {
         onClick={() => toggleTask(projectId, subProjectId, task.id, task.status)}
         title={isDone ? '标记为未完成' : '标记为已完成'}
       >
-        {isDone ? '✓' : ''}
+        {isDone ? <IconCheck size={13} /> : ''}
       </button>
 
       <span className={`${styles.content} ${isDone ? styles.contentDone : ''}`}>
@@ -50,11 +51,11 @@ export function TaskItem({ task, projectId, subProjectId }: Props) {
         onClick={() => updateTask(projectId, subProjectId, task.id, { isKeyTask: !task.isKeyTask })}
         title={task.isKeyTask ? '取消重点' : '设为重点'}
       >
-        {task.isKeyTask ? '⭐' : '☆'}
+        <IconStar size={13} />
       </span>
 
       <div style={{ position: 'relative' }}>
-        <button className={styles.moreBtn} onClick={() => setMenuOpen(!menuOpen)}>⋯</button>
+        <button className={styles.moreBtn} onClick={() => setMenuOpen(!menuOpen)}><IconMore size={14} /></button>
         {menuOpen && (
           <div className={styles.menu} ref={menuRef}>
             <button className={styles.menuItem} onClick={() => {

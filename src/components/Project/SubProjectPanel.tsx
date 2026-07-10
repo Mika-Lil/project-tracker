@@ -3,6 +3,7 @@ import { useProjects } from '../../hooks/useProjects';
 import type { SubProject } from '../../types';
 import { formatDate } from '../../utils/dateUtils';
 import { TaskItem } from './TaskItem';
+import { IconCalendar, IconPlus } from '../Common/Icons';
 import styles from './SubProjectPanel.module.css';
 
 interface Props {
@@ -39,7 +40,7 @@ export function SubProjectPanel({ subProject, projectId }: Props) {
         <span className={styles.name}>{subProject.name}</span>
         {subProject.deadline && (
           <span style={{ fontSize: 11, color: 'var(--color-text-muted)', flexShrink: 0 }}>
-            📅 {formatDate(subProject.deadline)}
+            <IconCalendar size={11} /> {formatDate(subProject.deadline)}
           </span>
         )}
         <span className={`${styles.statusBadge} ${isDone ? styles.statusDone : styles.statusPending}`}>
@@ -93,7 +94,7 @@ export function SubProjectPanel({ subProject, projectId }: Props) {
               onChange={e => setNewTaskContent(e.target.value)}
               onKeyDown={handleKeyDown}
             />
-            <button className={styles.addTaskBtn} onClick={handleAddTask}>＋</button>
+            <button className={styles.addTaskBtn} onClick={handleAddTask}><IconPlus size={13} /></button>
           </div>
         </div>
       )}

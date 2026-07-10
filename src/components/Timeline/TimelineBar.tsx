@@ -99,7 +99,7 @@ export function TimelineBar({ subProject }: Props) {
             key={t.id}
             className={styles.taskNode}
             style={{ left: `${t.pos}%` }}
-            title={`${t.isKeyTask ? '⭐ 重点 · ' : ''}${t.content}${t.deadline ? ' · 📅 ' + formatDate(t.deadline) : ''}`}
+            title={`${t.isKeyTask ? '重点 · ' : ''}${t.content}${t.deadline ? ' · ' + formatDate(t.deadline) : ''}`}
           >
             <div className={`${styles.taskDot} ${t.status === 'done' ? styles.taskDotDone : styles.taskDotPending}`} />
             <div
@@ -107,7 +107,7 @@ export function TimelineBar({ subProject }: Props) {
               style={{ top: t.labelAbove ? '-26px' : '18px' }}
             >
               <span className={styles.taskContent}>
-                {t.isKeyTask && '⭐'}{t.content.length > 12 ? t.content.slice(0, 12) + '…' : t.content}
+                {t.isKeyTask && '★ '}{t.content.length > 12 ? t.content.slice(0, 12) + '…' : t.content}
               </span>
             </div>
           </div>

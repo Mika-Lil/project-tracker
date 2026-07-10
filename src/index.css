@@ -47,6 +47,13 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Icon alignment — all inline SVGs align to text baseline */
+svg {
+  vertical-align: middle;
+  position: relative;
+  top: -0.5px;
+}
+
 button {
   cursor: pointer;
   font-family: inherit;

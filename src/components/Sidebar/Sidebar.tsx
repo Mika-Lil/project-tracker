@@ -2,6 +2,7 @@ import { useState, useRef } from 'react';
 import { useProjects } from '../../hooks/useProjects';
 import { ProjectList } from './ProjectList';
 import { Modal } from '../Common/Modal';
+import { IconClipboard, IconPlus, IconDownload, IconUpload } from '../Common/Icons';
 import { exportAsJSON, importFromJSON } from '../../utils/exportUtils';
 import styles from './Sidebar.module.css';
 
@@ -51,16 +52,16 @@ export function Sidebar() {
   return (
     <div className={styles.sidebar}>
       <div className={styles.header}>
-        <h1 className={styles.title}>📋 项目进度跟进</h1>
+        <h1 className={styles.title}><IconClipboard size={16} /> 项目进度跟进</h1>
         <button className={styles.addBtn} onClick={() => setShowNewModal(true)}>
-          ＋ 新建项目
+          <IconPlus size={14} /> 新建项目
         </button>
       </div>
 
       <input
         className={styles.searchInput}
         type="text"
-        placeholder="🔍 搜索项目..."
+        placeholder="搜索项目…"
         value={state.searchQuery}
         onChange={e => setSearchQuery(e.target.value)}
       />
@@ -71,7 +72,7 @@ export function Sidebar() {
 
       <div className={styles.footer}>
         <button className={styles.exportBtn} onClick={() => exportAsJSON(state.projects)}>
-          📥 导出数据
+          <IconDownload size={14} /> 导出数据
         </button>
         <input
           ref={fileInputRef}
@@ -81,7 +82,7 @@ export function Sidebar() {
           style={{ display: 'none' }}
         />
         <button className={styles.exportBtn} onClick={() => fileInputRef.current?.click()}>
-          📤 导入数据
+          <IconUpload size={14} /> 导入数据
         </button>
         {importStatus && (
           <div style={{ fontSize: 11, color: 'var(--color-green)', textAlign: 'center', marginTop: 6 }}>

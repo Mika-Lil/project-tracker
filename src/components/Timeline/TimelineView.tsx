@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useProjects } from '../../hooks/useProjects';
 import { useTimeline } from '../../hooks/useTimeline';
 import { TimelineCard } from './TimelineCard';
+import { IconClock, IconCheck } from '../Common/Icons';
 import styles from './TimelineView.module.css';
 
 type FilterOption = 'all' | 'active' | 'waiting';
@@ -27,7 +28,7 @@ export function TimelineView() {
   return (
     <div className={styles.container}>
       <div className={styles.header}>
-        <h2 className={styles.title}>⏱️ 项目列表</h2>
+        <h2 className={styles.title}><IconClock size={18} /> 项目列表</h2>
         <div className={styles.filter}>
           {(['all', 'active', 'waiting'] as FilterOption[]).map(f => (
             <button
@@ -55,7 +56,7 @@ export function TimelineView() {
       {completedProjects.length > 0 && (
         <div className={styles.completedSection}>
           <div className={styles.completedHeader}>
-            ✅ 已完结项目 ({completedProjects.length})
+            <IconCheck size={13} /> 已完结项目 ({completedProjects.length})
           </div>
           {completedProjects.map(p => (
             <TimelineCard

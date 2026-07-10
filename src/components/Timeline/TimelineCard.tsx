@@ -1,8 +1,9 @@
 import { useProjects } from '../../hooks/useProjects';
 import { useMemo } from 'react';
-import { formatDate, daysUntil } from '../../utils/dateUtils';
+import { formatDate } from '../../utils/dateUtils';
 import type { TimelineEntry } from '../../hooks/useTimeline';
-import type { Project } from '../../types';
+import { IconCalendar, IconStar, IconCheck } from '../Common/Icons';
+import { StatusDot } from '../Common/Icons';
 import styles from './TimelineCard.module.css';
 
 interface Props {
@@ -44,7 +45,7 @@ export function TimelineCard({ entry }: Props) {
           {project.name}
         </span>
         <span className={`${styles.deadline} ${isOverdue ? styles.deadlineRed : ''}`}>
-          {effectiveDeadline ? `📅 ${formatDate(effectiveDeadline)}` : '📅 无截止日期'}
+          <IconCalendar size={12} /> {effectiveDeadline ? formatDate(effectiveDeadline) : '无截止日期'}
         </span>
       </div>
 
@@ -56,13 +57,13 @@ export function TimelineCard({ entry }: Props) {
               <div className={styles.groupLabel}>
                 {group.subProjectName}
                 {spDeadlines[group.subProjectId] && (
-                  <span className={styles.groupDeadline}>📅 {formatDate(spDeadlines[group.subProjectId]!)}</span>
+                  <span className={styles.groupDeadline}><IconCalendar size={10} /> {formatDate(spDeadlines[group.subProjectId]!)}</span>
                 )}
               </div>
               <div className={styles.keyTasks}>
                 {group.tasks.map(t => (
                   <span key={t.task.id} className={styles.taskBadgePendingFull}>
-                    {keyTaskIds.has(t.task.id) ? '⭐' : '○'} {t.task.content.slice(0, 20)}{t.task.content.length > 20 ? '…' : ''}
+                    {keyTaskIds.has(t.task.id) ? <IconStar size={10} /> : <span style={{display:'inline-block',width:5,height:5,borderRadius:'50%',border:'1px solid currentColor',opacity:0.5}} />} {t.task.content.slice(0, 20)}{t.task.content.length > 20 ? '…' : ''}
                   </span>
                 ))}
               </div>
@@ -87,7 +88,7 @@ export function TimelineCard({ entry }: Props) {
               <div className={styles.keyTasks}>
                 {group.tasks.map(t => (
                   <span key={t.task.id} className={styles.taskBadgeDoneFull}>
-                    ✅ {t.task.content.slice(0, 20)}{t.task.content.length > 20 ? '…' : ''}
+                    <IconCheck size={10} /> {t.task.content.slice(0, 20)}{t.task.content.length > 20 ? '…' : ''}
                   </span>
                 ))}
               </div>
@@ -98,15 +99,17 @@ export function TimelineCard({ entry }: Props) {
 
       {/* 底部状态栏 */}
       <div className={`${styles.daysLeft} ${isOverdue || (daysLeft <= 3 && daysLeft >= 0) ? styles.daysLeftWarning : ''}`}>
-        {isOverdue
-          ? `🔴 已逾期 ${Math.abs(daysLeft)} 天 · ${pendingCount} 项待完成`
-          : !effectiveDeadline
-            ? `⚪ 未设截止日期 · ${pendingCount} 项待完成`
-            : trafficLight === 'green' && keyTasks.length > 0
-              ? `🟢 重点全部完成 · ${pendingCount} 项待完成`
-              : trafficLight === 'gray' && keyTasks.length === 0 && pendingCount > 0
-                ? `⚪ 未设重点 · ${pendingCount} 项待完成 · 还有 ${daysLeft} 天`
-                : `${pendingCount > 0 ? `📌 ${pendingCount} 项待完成` : '✅ 全部完成'} · 还有 ${daysLeft} 天`}
+        {isOverdue ? (
+          <><StatusDot color="var(--color-red)" size={7} /> 已逾期 {Math.abs(daysLeft)} 天 · {pendingCount} 项待完成</>
+        ) : !effectiveDeadline ? (
+          <><StatusDot color="var(--color-gray)" size={7} /> 未设截止日期 · {pendingCount} 项待完成</>
+        ) : trafficLight === 'green' && keyTasks.length > 0 ? (
+          <><StatusDot color="var(--color-green)" size={7} /> 重点全部完成 · {pendingCount} 项待完成</>
+        ) : trafficLight === 'gray' && keyTasks.length === 0 && pendingCount > 0 ? (
+          <><StatusDot color="var(--color-gray)" size={7} /> 未设重点 · {pendingCount} 项待完成 · 还有 {daysLeft} 天</>
+        ) : (
+          <>{pendingCount > 0 ? <>{pendingCount} 项待完成</> : <><IconCheck size={11} /> 全部完成</>} · 还有 {daysLeft} 天</>
+        )}
       </div>
     </div>
   );

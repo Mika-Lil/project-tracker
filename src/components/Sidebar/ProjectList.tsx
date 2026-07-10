@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useProjects } from '../../hooks/useProjects';
 import type { ProjectStatus } from '../../types';
 import { formatDate } from '../../utils/dateUtils';
+import { IconDrag, IconCheck, IconCalendar } from '../Common/Icons';
 import styles from './ProjectList.module.css';
 
 const GROUPS: { key: ProjectStatus; label: string; collapsible: boolean }[] = [
@@ -15,7 +16,6 @@ export function ProjectList() {
   const { groupedProjects, state, selectProject, updateProject, deleteProject, addSubProject, deleteSubProject } = useProjects();
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({ completed: true, stalled: true });
   const [expandedProjects, setExpandedProjects] = useState<Record<string, boolean>>({});
-  const [dragOverGroup, setDragOverGroup] = useState<ProjectStatus | null>(null);
   const [addingSubTo, setAddingSubTo] = useState<string | null>(null);
   const [newSubName, setNewSubName] = useState('');
   const [newSubDeadline, setNewSubDeadline] = useState('');
@@ -68,13 +68,11 @@ export function ProjectList() {
 
   const handleDragEnd = (e: React.DragEvent) => {
     (e.currentTarget as HTMLElement).style.opacity = '1';
-    setDragOverGroup(null);
   };
 
-  const handleDragOver = (e: React.DragEvent, status: ProjectStatus) => {
+  const handleDragOver = (e: React.DragEvent, _status: ProjectStatus) => {
     e.preventDefault();
     e.dataTransfer.dropEffect = 'move';
-    setDragOverGroup(status);
   };
 
   const handleDragOverItem = (e: React.DragEvent) => {
@@ -85,7 +83,6 @@ export function ProjectList() {
 
   const handleDropOnGroup = (e: React.DragEvent, targetStatus: ProjectStatus) => {
     e.preventDefault();
-    setDragOverGroup(null);
     try {
       const data = JSON.parse(e.dataTransfer.getData('text/plain'));
       if (data.type !== 'project' || data.status !== targetStatus) return;
@@ -101,7 +98,6 @@ export function ProjectList() {
   const handleDropOnItem = (e: React.DragEvent, targetId: string, targetStatus: ProjectStatus) => {
     e.preventDefault();
     e.stopPropagation();
-    setDragOverGroup(null);
     try {
       const data = JSON.parse(e.dataTransfer.getData('text/plain'));
       if (data.type !== 'project' || data.status !== targetStatus) return;
@@ -186,7 +182,7 @@ export function ProjectList() {
                     >
                       ▶
                     </span>
-                    <span className={styles.dragHandle} onClick={e => e.stopPropagation()}>≡</span>
+                    <span className={styles.dragHandle} onClick={e => e.stopPropagation()}><IconDrag size={10} /></span>
                     {project.color && <span className={styles.colorDot} style={{ background: project.color }} />}
                     <span className={styles.projectName} onClick={() => selectProject(project.id)}>{project.name}</span>
                     <button
@@ -219,13 +215,13 @@ export function ProjectList() {
                           onDragOver={handleSpDragOver}
                           onDrop={(e) => handleSpDrop(e, sp.id, project.id)}
                         >
-                          <span className={styles.spDragHandle}>≡</span>
+                          <span className={styles.spDragHandle}><IconDrag size={10} /></span>
                           <span className={`${styles.subStatus} ${sp.status === 'done' ? styles.subStatusDone : styles.subStatusPending}`}>
-                            {sp.status === 'done' ? '✓' : '○'}
+                            {sp.status === 'done' ? <IconCheck size={10} /> : <span style={{ display:'inline-block',width:6,height:6,borderRadius:'50%',border:'1.5px solid currentColor' }} />}
                           </span>
                           <span className={styles.subProjectName}>{sp.name}</span>
                           {sp.deadline && (
-                            <span className={styles.subDeadline}>📅 {formatDate(sp.deadline)}</span>
+                            <span className={styles.subDeadline}><IconCalendar size={10} /> {formatDate(sp.deadline)}</span>
                           )}
                           <span className={styles.subPendingCount}>
                             {sp.tasks.filter(t => t.status === 'pending').length} 待完成
@@ -264,7 +260,7 @@ export function ProjectList() {
                               style={{ fontSize: 11 }}
                             />
                           </div>
-                          <button className={styles.inlineBtn} onClick={() => handleAddSubProject(project.id)}>✓</button>
+                          <button className={styles.inlineBtn} onClick={() => handleAddSubProject(project.id)}><IconCheck size={14} /></button>
                         </div>
                       )}
                     </div>
