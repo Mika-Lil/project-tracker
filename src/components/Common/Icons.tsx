@@ -120,6 +120,12 @@ export const IconCheck = icon(
   <path d="M3 8l3.5 3.5L13 5" />,
 );
 
+export const IconClose = icon(
+  <>
+    <path d="M3 3l10 10M13 3L3 13" />
+  </>,
+);
+
 export const IconMore = icon(
   <>
     <circle cx="3" cy="8" r="1" fill="currentColor" stroke="none" />

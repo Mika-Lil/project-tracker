@@ -7,6 +7,14 @@ export type TaskStatus = 'pending' | 'done';
 export type TrafficLight = 'red' | 'yellow' | 'green' | 'gray';
 
 
+export interface SubTask {
+  id: string;
+  content: string;
+  status: TaskStatus;
+  createdAt: string;
+  completedAt: string | null;
+}
+
 export interface Task {
   id: string;
   content: string;
@@ -15,6 +23,7 @@ export interface Task {
   deadline: string | null;        // ISO date string
   createdAt: string;              // ISO datetime
   completedAt: string | null;      // ISO datetime
+  subTasks: SubTask[];
 }
 
 export interface SubProject {
@@ -57,5 +66,8 @@ export type AppAction =
   | { type: 'ADD_TASK'; payload: { projectId: string; subProjectId: string; task: Task } }
   | { type: 'UPDATE_TASK'; payload: { projectId: string; subProjectId: string; taskId: string; changes: Partial<Task> } }
   | { type: 'DELETE_TASK'; payload: { projectId: string; subProjectId: string; taskId: string } }
+  | { type: 'ADD_SUBTASK'; payload: { projectId: string; subProjectId: string; taskId: string; subTask: SubTask } }
+  | { type: 'UPDATE_SUBTASK'; payload: { projectId: string; subProjectId: string; taskId: string; subTaskId: string; changes: Partial<SubTask> } }
+  | { type: 'DELETE_SUBTASK'; payload: { projectId: string; subProjectId: string; taskId: string; subTaskId: string } }
   | { type: 'SELECT_PROJECT'; payload: string | null }
   | { type: 'SET_SEARCH_QUERY'; payload: string };

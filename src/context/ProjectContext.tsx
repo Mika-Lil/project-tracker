@@ -126,6 +126,85 @@ function reducer(state: AppState, action: AppAction): AppState {
       return { ...state, projects };
     }
 
+    case 'ADD_SUBTASK': {
+      const projects = state.projects.map(p =>
+        p.id === action.payload.projectId
+          ? {
+              ...p,
+              subProjects: p.subProjects.map(sp =>
+                sp.id === action.payload.subProjectId
+                  ? {
+                      ...sp,
+                      tasks: sp.tasks.map(t =>
+                        t.id === action.payload.taskId
+                          ? { ...t, subTasks: [...t.subTasks, action.payload.subTask] }
+                          : t
+                      ),
+                    }
+                  : sp
+              ),
+              updatedAt: new Date().toISOString(),
+            }
+          : p
+      );
+      return { ...state, projects };
+    }
+
+    case 'UPDATE_SUBTASK': {
+      const projects = state.projects.map(p =>
+        p.id === action.payload.projectId
+          ? {
+              ...p,
+              subProjects: p.subProjects.map(sp =>
+                sp.id === action.payload.subProjectId
+                  ? {
+                      ...sp,
+                      tasks: sp.tasks.map(t =>
+                        t.id === action.payload.taskId
+                          ? {
+                              ...t,
+                              subTasks: t.subTasks.map(st =>
+                                st.id === action.payload.subTaskId
+                                  ? { ...st, ...action.payload.changes }
+                                  : st
+                              ),
+                            }
+                          : t
+                      ),
+                    }
+                  : sp
+              ),
+              updatedAt: new Date().toISOString(),
+            }
+          : p
+      );
+      return { ...state, projects };
+    }
+
+    case 'DELETE_SUBTASK': {
+      const projects = state.projects.map(p =>
+        p.id === action.payload.projectId
+          ? {
+              ...p,
+              subProjects: p.subProjects.map(sp =>
+                sp.id === action.payload.subProjectId
+                  ? {
+                      ...sp,
+                      tasks: sp.tasks.map(t =>
+                        t.id === action.payload.taskId
+                          ? { ...t, subTasks: t.subTasks.filter(st => st.id !== action.payload.subTaskId) }
+                          : t
+                      ),
+                    }
+                  : sp
+              ),
+              updatedAt: new Date().toISOString(),
+            }
+          : p
+      );
+      return { ...state, projects };
+    }
+
     case 'SELECT_PROJECT':
       return { ...state, selectedProjectId: action.payload };
 

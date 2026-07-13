@@ -2,7 +2,7 @@
 // Replaces localStorage CRUD with Supabase queries
 
 import { v4 as uuidv4 } from 'uuid';
-import type { Project, SubProject, Task } from '../types';
+import type { Project, SubProject, Task, SubTask } from '../types';
 import { supabase } from '../lib/supabase';
 
 // ── Utility (unchanged from localStorage era) ──
@@ -25,7 +25,18 @@ type DbProject = Record<string, unknown>;
 type DbSubProject = Record<string, unknown>;
 type DbTask = Record<string, unknown>;
 
+function subTaskFromDb(st: DbTask): SubTask {
+  return {
+    id: st.id as string,
+    content: st.content as string,
+    status: st.status as SubTask['status'],
+    createdAt: st.created_at as string,
+    completedAt: (st.completed_at as string) || null,
+  };
+}
+
 function taskFromDb(t: DbTask): Task {
+  const subTasks: SubTask[] = Array.isArray(t.sub_tasks) ? t.sub_tasks.map(subTaskFromDb) : [];
   return {
     id: t.id as string,
     content: t.content as string,
@@ -34,6 +45,7 @@ function taskFromDb(t: DbTask): Task {
     deadline: (t.deadline as string) || null,
     createdAt: t.created_at as string,
     completedAt: (t.completed_at as string) || null,
+    subTasks,
   };
 }
 
@@ -49,6 +61,20 @@ function taskToDb(t: Task, projectId: string, subProjectId: string, userId: stri
     deadline: t.deadline,
     created_at: t.createdAt,
     completed_at: t.completedAt,
+  };
+}
+
+function subTaskToDb(st: SubTask, projectId: string, subProjectId: string, taskId: string, userId: string) {
+  return {
+    id: st.id,
+    task_id: taskId,
+    project_id: projectId,
+    sub_project_id: subProjectId,
+    user_id: userId,
+    content: st.content,
+    status: st.status,
+    created_at: st.createdAt,
+    completed_at: st.completedAt,
   };
 }
 
@@ -116,7 +142,7 @@ function projectToDb(p: Project, userId: string) {
 export async function loadProjects(): Promise<Project[]> {
   const { data, error } = await supabase
     .from('projects')
-    .select('*, sub_projects(*, tasks(*))')
+    .select('*, sub_projects(*, tasks(*, sub_tasks(*)))')
     .order('priority');
 
   if (error) throw error;
@@ -197,5 +223,31 @@ export async function updateTaskRow(projectId: string, subProjectId: string, tas
 
 export async function deleteTaskRow(taskId: string): Promise<void> {
   const { error } = await supabase.from('tasks').delete().eq('id', taskId);
+  if (error) throw error;
+}
+
+// ── SubTask CRUD ──
+
+export async function insertSubTask(projectId: string, subProjectId: string, taskId: string, st: SubTask): Promise<void> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+  const row = subTaskToDb(st, projectId, subProjectId, taskId, user.id);
+  const { error } = await supabase.from('sub_tasks').insert(row);
+  if (error) throw error;
+}
+
+export async function updateSubTaskRow(projectId: string, subProjectId: string, taskId: string, st: SubTask): Promise<void> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+  const row = subTaskToDb(st, projectId, subProjectId, taskId, user.id);
+  const { error } = await supabase
+    .from('sub_tasks')
+    .update(row)
+    .eq('id', st.id);
+  if (error) throw error;
+}
+
+export async function deleteSubTaskRow(subTaskId: string): Promise<void> {
+  const { error } = await supabase.from('sub_tasks').delete().eq('id', subTaskId);
   if (error) throw error;
 }
